@@ -1,5 +1,9 @@
 package com.mtgcompanion.app.ui.lifecounter
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.BlendMode
+import com.mtgcompanion.app.R
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -397,6 +401,8 @@ fun PlayerTile(
                     modifier = Modifier.fillMaxSize()
                 )
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.4f)))))
+            } else if (settings.tableTexture != TableTexture.OFF) {
+                TileTexture(settings.tableTexture)
             }
 
             val alive = defeatMessage == null
@@ -1473,4 +1479,37 @@ private fun ManaPoolRow(pool: Map<String, Int>, onAdjust: (color: String, delta:
         }
         TableLabel("Tap to add · hold to spend · empties each turn", 15.sp, color = TableColors.TextMuted, modifier = Modifier.padding(top = 4.dp))
     }
+}
+
+private val TableTexture.drawable: Int
+    get() = when (this) {
+        TableTexture.OFF, TableTexture.WOOD -> R.drawable.texture_wood
+        TableTexture.FELT -> R.drawable.texture_felt
+        TableTexture.PARCHMENT -> R.drawable.texture_parchment
+        TableTexture.STONE -> R.drawable.texture_stone
+    }
+
+/**
+ * A light grey material photo (made with Gemini) multiplied into the seat's colour: the grain darkens
+ * it like ink soaking into wood or cloth, and the colour stays the seat's — overlay barely shows on
+ * the seats' full-strength reds and yellows. Each file is pre-lightened to an average of about 80%,
+ * so a tile keeps most of its brightness. Cropped to fill the tile, whatever its shape.
+ */
+@Composable
+private fun TileTexture(texture: TableTexture) {
+    val image = ImageBitmap.imageResource(texture.drawable)
+    Box(
+        Modifier.fillMaxSize().drawBehind {
+            val scale = maxOf(size.width / image.width, size.height / image.height)
+            val srcW = (size.width / scale).roundToInt().coerceAtMost(image.width)
+            val srcH = (size.height / scale).roundToInt().coerceAtMost(image.height)
+            drawImage(
+                image,
+                srcOffset = IntOffset((image.width - srcW) / 2, (image.height - srcH) / 2),
+                srcSize = IntSize(srcW, srcH),
+                dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                blendMode = BlendMode.Multiply
+            )
+        }
+    )
 }

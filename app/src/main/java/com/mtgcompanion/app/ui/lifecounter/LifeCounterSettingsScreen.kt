@@ -94,6 +94,14 @@ internal fun LifeCounterSettingsOverlay(
                     Group("Player cards")
                     Check("Player names on card", "Show a name on each player card", settings.playerNamesOnTile) { v -> onUpdate { it.copy(playerNamesOnTile = v) } }
                     Check("Shuffle player colors", "Player cards get random colors on start", settings.shuffleColors) { v -> onUpdate { it.copy(shuffleColors = v) } }
+                    Item("Table texture", "A wood, felt, parchment or stone grain in every player card's color")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp, bottom = 8.dp).horizontalScroll(rememberScrollState())) {
+                        TableTexture.entries.forEach { texture ->
+                            ValueChip(texture.label, selected = settings.tableTexture == texture, onClick = {
+                                onUpdate { it.copy(tableTexture = texture) }
+                            })
+                        }
+                    }
                     Check("Set life total overlay", "Tap a player card's life total to enter a new value", settings.tapLifeToSet) { v -> onUpdate { it.copy(tapLifeToSet = v) } }
                     Check("Vertical tap areas", "Top adds, bottom subtracts, instead of right and left", settings.verticalTapAreas) { v -> onUpdate { it.copy(verticalTapAreas = v) } }
                     Check("Minimalist mode", "Hide the + and − hints", settings.minimalist) { v -> onUpdate { it.copy(minimalist = v) } }

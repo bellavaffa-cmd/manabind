@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.map
 
 private val Context.lifeCounterSettingsDataStore by preferencesDataStore(name = "life_counter_settings")
 
+/** The material a player card's colour can be printed on — see PlayerTile's TileTexture. */
+enum class TableTexture(val label: String) { OFF("Off"), WOOD("Wood"), FELT("Felt"), PARCHMENT("Parchment"), STONE("Stone") }
+
 /**
  * Everything about how the Life Counter behaves and looks that should survive between games and
  * app launches. Game state itself (life totals, counters) is deliberately NOT here — see
@@ -45,6 +48,8 @@ data class LifeCounterSettings(
     val saltyMessages: Boolean = true,
     val cycleMessages: Boolean = false,
     val shuffleColors: Boolean = false,
+    /** A material grain blended into every player card's colour (cards with their own picture keep it). */
+    val tableTexture: TableTexture = TableTexture.OFF,
 
     val tapLifeToSet: Boolean = true,
     /** Top half adds / bottom half subtracts, instead of right adds / left subtracts. */

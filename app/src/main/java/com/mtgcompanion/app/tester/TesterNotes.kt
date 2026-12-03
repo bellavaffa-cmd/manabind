@@ -9,6 +9,15 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "table-texture",
+        "Life counter: wood, felt, parchment or stone player cards",
+        "1) Open the life counter › its menu › Settings › Player cards › Table texture: pick Wood. Every player card keeps its colour but gets wood planks running through it; Felt, Parchment and Stone the same with their own grain. Off puts the plain colours back. " +
+            "2) Try it with 2, 4 and 6 players and different layouts: the texture fills each card without stretching, tall or wide. " +
+            "3) Check every number, name, counter and the + / − hints still read easily on each colour, including yellow and white cards. " +
+            "4) Give one player their own picture (swipe down on their card): that card shows the picture, not the texture. " +
+            "5) Close and reopen the app: the texture you picked is still on."
+    ),
+    TesterNote(
         "empty-art",
         "Empty lists have pictures",
         "In the dark theme, every \"nothing here yet\" message now shows a small painted picture instead of the grey icon, in the same candle-lit style as the welcome banner. Look at as many as you can — the picture should fit what the screen says, sit softly on the background with no hard square edge, and the text and buttons under it should read as before: " +
