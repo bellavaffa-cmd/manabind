@@ -38,6 +38,7 @@ import com.mtgcompanion.app.data.gradedOf
 import com.mtgcompanion.app.data.gradedWhereLabel
 import com.mtgcompanion.app.network.scryfall.toArtCropUrl
 import com.mtgcompanion.app.ui.common.BackButton
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.ui.common.rememberMoney
@@ -76,7 +77,7 @@ fun GradedListScreen(collections: List<Collection>, onBack: () -> Unit, onOpenCa
         }
     ) { padding ->
         if (graded.isEmpty()) {
-            EmptyPrompt(Icons.Filled.Verified, "No graded cards yet. On a card's page, Where it is › Mark a copy as graded.", modifier = Modifier.padding(padding))
+            EmptyPrompt(Icons.Filled.Verified, "No graded cards yet. On a card's page, Where it is › Mark a copy as graded.", modifier = Modifier.padding(padding), art = EmptyArt.graded)
         } else LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),

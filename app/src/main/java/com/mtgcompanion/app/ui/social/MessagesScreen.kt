@@ -4,6 +4,7 @@ import com.mtgcompanion.app.data.usage.Usage
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.data.usage.UsageAction
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.foundation.background
@@ -165,11 +166,12 @@ internal fun ConversationList(
             val others = overview.acceptedFriends.filter { f -> current.none { it.other.userId == f.userId } }
             LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (current.isEmpty() && pods.isEmpty()) item {
-                    if (others.isNotEmpty()) EmptyPrompt(Icons.Filled.ChatBubble, "No messages yet. Pick a friend below to start a conversation.")
+                    if (others.isNotEmpty()) EmptyPrompt(Icons.Filled.ChatBubble, "No messages yet. Pick a friend below to start a conversation.", art = EmptyArt.letter)
                     else EmptyPrompt(
                         Icons.Filled.ChatBubble,
                         "No messages yet. Add a friend, then start a conversation with them here.",
-                        actions = listOfNotNull(onOpenFriends?.let { EmptyAction("Add a friend", Icons.Filled.PersonAdd, it) })
+                        actions = listOfNotNull(onOpenFriends?.let { EmptyAction("Add a friend", Icons.Filled.PersonAdd, it) }),
+                        art = EmptyArt.letter
                     )
                 }
                 val rows = mergeChatRows(

@@ -3,6 +3,7 @@ package com.mtgcompanion.app.ui.collection
 import com.mtgcompanion.app.data.usage.Usage
 import com.mtgcompanion.app.data.usage.UsageAction
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -298,7 +299,8 @@ fun StorageTab(
                     actions = listOf(
                         EmptyAction("Get started", Icons.Filled.Inventory2, onSetUp),
                         EmptyAction("New place", Icons.Filled.Add) { editing = true }
-                    )
+                    ),
+                    art = EmptyArt.storage
                 )
             }
         }

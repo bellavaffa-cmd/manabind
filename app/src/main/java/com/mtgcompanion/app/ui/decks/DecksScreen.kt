@@ -3,6 +3,7 @@ package com.mtgcompanion.app.ui.decks
 import com.mtgcompanion.app.ui.common.SyncIconButton
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.SearchOff
@@ -235,7 +236,8 @@ fun DecksScreen(
                     actions = listOf(
                         EmptyAction("Paste a list", Icons.Filled.Edit, onPasteList ?: onNewDeck),
                         EmptyAction("Browse precons", Icons.Filled.Inventory2, onBrowsePrecons)
-                    )
+                    ),
+                    art = EmptyArt.deckbox
                 )
             }
         } else if (shown.isEmpty()) {
@@ -243,7 +245,8 @@ fun DecksScreen(
                 EmptyPrompt(
                     Icons.Filled.SearchOff,
                     "No decks match. Try another name, or show all decks.",
-                    actions = listOf(EmptyAction("Show all", onClick = { query = ""; ownership = null }))
+                    actions = listOf(EmptyAction("Show all", onClick = { query = ""; ownership = null })),
+                    art = EmptyArt.search
                 )
             }
         }

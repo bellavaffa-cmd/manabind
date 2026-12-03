@@ -2,6 +2,7 @@ package com.mtgcompanion.app.ui.lifecounter
 
 import com.mtgcompanion.app.ui.common.EmptyAction
 import com.mtgcompanion.app.ui.common.a11yHeading
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Style
@@ -184,7 +185,8 @@ private fun JustMe(decks: List<Deck>, onOpenDeck: (String) -> Unit, onStartGame:
                     actions = listOf(
                         EmptyAction("Start a game", Icons.Filled.Favorite, onStartGame),
                         EmptyAction("Your decks", Icons.Filled.Style, onOpenDecks)
-                    )
+                    ),
+                    art = EmptyArt.dice
                 )
             }
             return@LazyColumn

@@ -3,6 +3,7 @@ package com.mtgcompanion.app.ui.collection
 import com.mtgcompanion.app.data.social.SocialArea
 import com.mtgcompanion.app.ui.common.EmptyAction
 import com.mtgcompanion.app.ui.common.a11yHeading
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Inventory2
@@ -221,7 +222,8 @@ fun LoansScreen(
                     EmptyPrompt(
                         Icons.Filled.Handshake,
                         "Nothing lent out. Open a card or one of your places to lend from it.",
-                        actions = listOf(EmptyAction("Lend from a place", Icons.Filled.Inventory2, onLendFromPlace))
+                        actions = listOf(EmptyAction("Lend from a place", Icons.Filled.Inventory2, onLendFromPlace)),
+                        art = EmptyArt.lend
                     )
                 }
                 items(people, key = { it.key }) { p ->
@@ -236,7 +238,7 @@ fun LoansScreen(
                     account == null -> item { Text("Sign in to see what friends have lent you.", color = colors.textMuted) }
                     borrowedFailed -> item { Text("Couldn’t load what friends have lent you. Try again later.", color = colors.textMuted) }
                     borrowed == null -> item { Text("Loading…", color = colors.textMuted) }
-                    borrowed!!.isEmpty() -> item { EmptyPrompt(Icons.Filled.Handshake, "Nothing borrowed. When a friend lends you cards in Manabind, they show here.") }
+                    borrowed!!.isEmpty() -> item { EmptyPrompt(Icons.Filled.Handshake, "Nothing borrowed. When a friend lends you cards in Manabind, they show here.", art = EmptyArt.lend) }
                     else -> items(borrowed!!, key = { it.id }) { l -> BorrowedCard(l, today) }
                 }
             }

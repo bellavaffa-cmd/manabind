@@ -147,6 +147,7 @@ import com.mtgcompanion.app.ui.common.CardMenuAction
 import com.mtgcompanion.app.ui.common.CardZoomDialog
 import com.mtgcompanion.app.ui.common.ConfirmDeleteDialog
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.common.FlipBadge
 import com.mtgcompanion.app.ui.common.LocalAddToFeedback
@@ -608,7 +609,7 @@ fun CollectionsScreen(
                         saved = savedFilters,
                         savedFilters = viewModel.savedFilterStore
                     )
-                    CollectionTab.WISHLIST -> if (wishlistPage != null) wishlistPage(query) else EmptyPrompt(Icons.Filled.Star, "Your wishlist is loading…")
+                    CollectionTab.WISHLIST -> if (wishlistPage != null) wishlistPage(query) else EmptyPrompt(Icons.Filled.Star, "Your wishlist is loading…", art = EmptyArt.hourglass)
                 }
             }
         }
@@ -948,7 +949,8 @@ private fun CardsTab(
             actions = listOf(
                 EmptyAction("Import your collection", Icons.AutoMirrored.Filled.PlaylistAdd, onImport),
                 EmptyAction("Scan cards", Icons.Filled.PhotoCamera, onOpenScan)
-            )
+            ),
+            art = EmptyArt.binder
         )
     } else {
         LazyColumn(
@@ -1042,7 +1044,8 @@ private fun CardsTab(
                             quick != null && query.isBlank() && !filtering -> "Nothing ${quick.label.lowercase()}."
                             filtering || quick != null -> "No cards match these filters."
                             else -> "No cards match \"$query\"."
-                        }
+                        },
+                        art = EmptyArt.search
                     )
                 }
             } else {
@@ -1185,7 +1188,8 @@ private fun BindersTab(
                     actions = listOf(
                         EmptyAction("Import your collection", Icons.AutoMirrored.Filled.PlaylistAdd, onImport),
                         EmptyAction("New binder", Icons.Filled.Add, onNewBinder)
-                    )
+                    ),
+                    art = EmptyArt.binder
                 )
             }
         } else if (binders.isEmpty() && q.isNotEmpty()) {

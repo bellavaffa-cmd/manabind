@@ -69,6 +69,7 @@ import com.mtgcompanion.app.data.valueSeries
 import com.mtgcompanion.app.network.scryfall.toArtCropUrl
 import com.mtgcompanion.app.ui.common.BackButton
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.ui.decks.FilterPill
@@ -154,7 +155,8 @@ fun ValueHistoryScreen(
                 EmptyPrompt(
                     Icons.Filled.BarChart,
                     "No value yet. Once your binders have cards, their prices are saved here once a day.",
-                    actions = listOfNotNull(onBringCards?.let { EmptyAction("Bring in your cards", Icons.AutoMirrored.Filled.PlaylistAdd, it) })
+                    actions = listOfNotNull(onBringCards?.let { EmptyAction("Bring in your cards", Icons.AutoMirrored.Filled.PlaylistAdd, it) }),
+                    art = EmptyArt.value
                 )
                 return@Column
             }

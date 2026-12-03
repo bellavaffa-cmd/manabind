@@ -65,6 +65,7 @@ import com.mtgcompanion.app.data.releaseCountdown
 import com.mtgcompanion.app.network.scryfall.toArtCropUrl
 import com.mtgcompanion.app.ui.common.BackButton
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.ui.common.rememberMoney
@@ -208,7 +209,8 @@ fun OpeningPacksScreen(
             when {
                 failed && cards == null -> EmptyPrompt(
                     Icons.Filled.CloudOff, "Couldn't reach Scryfall for this set's cards.",
-                    actions = listOf(EmptyAction("Try again", Icons.Filled.Refresh) { attempt++ })
+                    actions = listOf(EmptyAction("Try again", Icons.Filled.Refresh) { attempt++ }),
+                    art = EmptyArt.offline
                 )
                 list == null -> Text("Looking through the set's cards…", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
                 else -> {
@@ -216,7 +218,7 @@ fun OpeningPacksScreen(
                         "${set?.name ?: code.uppercase()}: the cards you want from it. Tick one off as it comes out of a pack — it goes into No binder and you want one fewer.",
                         style = MaterialTheme.typography.bodyMedium, color = colors.textMuted
                     )
-                    if (list.isEmpty()) EmptyPrompt(Icons.Filled.Inventory2, "Nothing wanted from this set yet. Mark cards Want on the set's page.")
+                    if (list.isEmpty()) EmptyPrompt(Icons.Filled.Inventory2, "Nothing wanted from this set yet. Mark cards Want on the set's page.", art = EmptyArt.wishlist)
                     list.forEach { p -> PackRow(p, onOpen = { onOpenCard(p.card.name) }) { foil -> onPulled(p, foil); pulled += p.card.name } }
                     if (pulled.isNotEmpty()) {
                         Text("Pulled so far", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.padding(top = 12.dp).a11yHeading())

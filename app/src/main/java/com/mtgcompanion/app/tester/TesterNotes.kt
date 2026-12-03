@@ -9,6 +9,15 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "empty-art",
+        "Empty lists have pictures",
+        "In the dark theme, every \"nothing here yet\" message now shows a small painted picture instead of the grey icon, in the same candle-lit style as the welcome banner. Look at as many as you can — the picture should fit what the screen says, sit softly on the background with no hard square edge, and the text and buttons under it should read as before: " +
+            "Collection › Cards with no cards (an empty binder) · Binders tab with no binders (binder) · No binder when everything is sorted (a neat card stack) · Wishlist empty (a wish-list scroll) and while it loads (an hourglass) · Places with none (a wooden box) · Lending: nothing lent / nothing borrowed (a card tied with a ribbon) · Graded cards (a card in a case) · Collection value with no history (coins and scales) · New sets with nothing out (a wrapped parcel) and a set's \"nothing wanted\" list (scroll) · " +
+            "Decks with no decks (an empty deck box) · Events with none (a trophy) · Messages with none (a sealed letter) · Friends' activity with nothing yet (a notice board) · Playgroup with no games yet (dice) · " +
+            "any search or filter that matches nothing (a magnifying glass) · airplane mode on New sets or card search (an unlit lantern). " +
+            "Switch to the light theme: the grey icons come back, as before."
+    ),
+    TesterNote(
         "welcome-banner",
         "The welcome screen has artwork",
         "1) Settings › Getting started opens the welcome screen. In the dark theme a candle-lit game table now runs across the top and fades into the background; the progress dots and Skip sit over its top, \"Welcome to Manabind\" and the title start where it has faded. Check everything reads easily. " +

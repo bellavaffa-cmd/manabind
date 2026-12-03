@@ -1,7 +1,9 @@
 package com.mtgcompanion.app.ui.search
 
+import androidx.annotation.DrawableRes
 import com.mtgcompanion.app.ui.common.EmptyAction
 import com.mtgcompanion.app.ui.common.a11yHeading
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.common.checkFor
 import com.mtgcompanion.app.ui.common.BackButton
@@ -163,7 +165,8 @@ fun SearchResultsScreen(
                 is SearchUiState.Idle -> item {
                     EmptyState(
                         icon = Icons.Filled.SearchOff,
-                        title = "Search a card name, or use Scryfall syntax like “is:commander c:g”."
+                        title = "Search a card name, or use Scryfall syntax like “is:commander c:g”.",
+                        art = EmptyArt.search
                     )
                 }
                 is SearchUiState.Loading -> {
@@ -186,13 +189,15 @@ fun SearchResultsScreen(
                         icon = Icons.Filled.ErrorOutline,
                         title = state.message,
                         actionLabel = "Retry",
-                        onAction = { viewModel.search() }
+                        onAction = { viewModel.search() },
+                        art = EmptyArt.offline
                     )
                 }
                 is SearchUiState.OfflineNoDatabase -> item {
                     EmptyState(
                         icon = Icons.Filled.CloudOff,
-                        title = "You're offline. Download the card database in Settings to search cards without a connection."
+                        title = "You're offline. Download the card database in Settings to search cards without a connection.",
+                        art = EmptyArt.offline
                     )
                 }
                 is SearchUiState.Success -> {
@@ -208,7 +213,7 @@ fun SearchResultsScreen(
                     }
                     if (state.cards.isEmpty()) {
                         item {
-                            EmptyState(icon = Icons.Filled.SearchOff, title = "No cards match. Check the spelling, or try fewer filters.", actionLabel = "Change search", onAction = onBack)
+                            EmptyState(icon = Icons.Filled.SearchOff, title = "No cards match. Check the spelling, or try fewer filters.", actionLabel = "Change search", onAction = onBack, art = EmptyArt.search)
                         }
                     } else if (viewMode == CardViewMode.GRID) {
                         cardGrid(state.cards, columns = gridCols, key = { it.id }) { card ->
@@ -408,11 +413,13 @@ private fun EmptyState(
     icon: ImageVector,
     title: String,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    @DrawableRes art: Int? = null
 ) {
     EmptyPrompt(
         icon,
         title,
-        actions = if (actionLabel != null && onAction != null) listOf(EmptyAction(actionLabel, onClick = onAction)) else emptyList()
+        actions = if (actionLabel != null && onAction != null) listOf(EmptyAction(actionLabel, onClick = onAction)) else emptyList(),
+        art = art
     )
 }

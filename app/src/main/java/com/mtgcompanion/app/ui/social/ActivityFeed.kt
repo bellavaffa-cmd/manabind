@@ -71,6 +71,7 @@ import com.mtgcompanion.app.data.social.sellingAsk
 import com.mtgcompanion.app.data.social.timeAgo
 import com.mtgcompanion.app.data.social.withPref
 import com.mtgcompanion.app.network.scryfall.toArtCropUrl
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.theme.LocalAppColors
 import kotlinx.coroutines.launch
@@ -169,7 +170,7 @@ internal fun ActivityFeed(social: SocialRepository, header: @Composable () -> Un
             }
             !loaded -> item { Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = colors.accent) } }
             items.isEmpty() -> item {
-                EmptyPrompt(Icons.Filled.DynamicFeed, "Nothing from friends yet. When they share a deck, record a game or put cards up for trade, it shows here.")
+                EmptyPrompt(Icons.Filled.DynamicFeed, "Nothing from friends yet. When they share a deck, record a game or put cards up for trade, it shows here.", art = EmptyArt.noticeboard)
             }
             else -> {
                 items.forEachIndexed { i, a ->

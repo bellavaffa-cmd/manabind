@@ -90,6 +90,7 @@ import com.mtgcompanion.app.data.wishlistReprints
 import com.mtgcompanion.app.network.scryfall.toArtCropUrl
 import com.mtgcompanion.app.ui.common.BackButton
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.ui.theme.LocalAppColors
@@ -173,10 +174,11 @@ fun NewSetsScreen(onBack: () -> Unit, onOpenSet: (String) -> Unit) {
             when {
                 failed && sets == null -> EmptyPrompt(
                     Icons.Filled.CloudOff, "Couldn't reach Scryfall for its sets.",
-                    actions = listOf(EmptyAction("Try again", Icons.Filled.Refresh) { attempt++ })
+                    actions = listOf(EmptyAction("Try again", Icons.Filled.Refresh) { attempt++ }),
+                    art = EmptyArt.offline
                 )
                 sets == null -> Text("Asking Scryfall for its sets…", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
-                lists.upcoming.isEmpty() && lists.recent.isEmpty() -> EmptyPrompt(Icons.Filled.NewReleases, "No sets coming out or just out right now.")
+                lists.upcoming.isEmpty() && lists.recent.isEmpty() -> EmptyPrompt(Icons.Filled.NewReleases, "No sets coming out or just out right now.", art = EmptyArt.parcel)
                 else -> {
                     Text(
                         "Open a set for its spoilers: the cards revealed so far, which of your decks each would fit, and Want to put one on your Wishlist before it's out. Follow a set with the bell to hear the day it's out and when cards for your decks are revealed.",
@@ -327,12 +329,14 @@ fun NewSetScreen(
             when {
                 failed -> EmptyPrompt(
                     Icons.Filled.CloudOff, "Couldn't reach Scryfall for this set.",
-                    actions = listOf(EmptyAction("Try again", Icons.Filled.Refresh) { attempt++ })
+                    actions = listOf(EmptyAction("Try again", Icons.Filled.Refresh) { attempt++ }),
+                    art = EmptyArt.offline
                 )
                 !loaded -> Text("Asking Scryfall…", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
                 s == null -> EmptyPrompt(
                     Icons.Filled.NewReleases, "This set isn't coming out soon or just out.",
-                    actions = listOf(EmptyAction("New sets", Icons.Filled.NewReleases, onOpenNewSets))
+                    actions = listOf(EmptyAction("New sets", Icons.Filled.NewReleases, onOpenNewSets)),
+                    art = EmptyArt.parcel
                 )
                 else -> {
                     Text(

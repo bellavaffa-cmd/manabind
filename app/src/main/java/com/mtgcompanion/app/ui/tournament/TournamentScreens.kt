@@ -5,6 +5,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import com.mtgcompanion.app.ui.common.a11yHeading
 import com.mtgcompanion.app.data.usage.UsageAction
 import com.mtgcompanion.app.ui.common.EmptyAction
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -218,7 +219,8 @@ fun EventsScreen(repository: TournamentRepository, onBack: () -> Unit, onNew: ()
                 EmptyPrompt(
                     Icons.Filled.EmojiEvents,
                     "No events yet. Run one for your playgroup and it shows here.",
-                    actions = listOf(EmptyAction("New event", Icons.Filled.Add, onNew))
+                    actions = listOf(EmptyAction("New event", Icons.Filled.Add, onNew)),
+                    art = EmptyArt.trophy
                 )
             }
             items(events, key = { it.id }) { e ->

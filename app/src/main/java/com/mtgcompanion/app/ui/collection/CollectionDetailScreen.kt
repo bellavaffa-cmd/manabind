@@ -3,6 +3,7 @@ package com.mtgcompanion.app.ui.collection
 import com.mtgcompanion.app.ui.common.ViewModeButton
 import com.mtgcompanion.app.ui.common.EmptyAction
 import com.mtgcompanion.app.ui.common.a11yHeading
+import com.mtgcompanion.app.ui.common.EmptyArt
 import com.mtgcompanion.app.ui.common.EmptyPrompt
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Star
@@ -443,20 +444,22 @@ fun CollectionDetailScreen(
                 when {
                     !hasCards -> item(key = "empty") {
                         when {
-                            collection?.isUnsorted == true -> EmptyPrompt(Icons.Filled.Inbox, "All sorted — every card is in a binder.")
+                            collection?.isUnsorted == true -> EmptyPrompt(Icons.Filled.Inbox, "All sorted — every card is in a binder.", art = EmptyArt.sorted)
                             isWishlist -> EmptyPrompt(
                                 Icons.Filled.Star,
                                 "Your wishlist is empty. Add cards you want from any card's page; cards your decks are considering show up here too.",
-                                actions = listOfNotNull(onOpenSearch?.let { EmptyAction("Search cards", Icons.Filled.Search, it) })
+                                actions = listOfNotNull(onOpenSearch?.let { EmptyAction("Search cards", Icons.Filled.Search, it) }),
+                                art = EmptyArt.wishlist
                             )
                             else -> EmptyPrompt(
                                 Icons.Filled.CollectionsBookmark,
                                 "No cards yet. Add cards from a card's page, or scan them in.",
-                                actions = listOfNotNull(onOpenScan?.let { EmptyAction("Scan cards", Icons.Filled.PhotoCamera, it) })
+                                actions = listOfNotNull(onOpenScan?.let { EmptyAction("Scan cards", Icons.Filled.PhotoCamera, it) }),
+                                art = EmptyArt.binder
                             )
                         }
                     }
-                    entries.isEmpty() && shownDeckRows.isEmpty() -> item(key = "no-match") { EmptyPrompt(Icons.Filled.SearchOff, "No cards match \"$query\".") }
+                    entries.isEmpty() && shownDeckRows.isEmpty() -> item(key = "no-match") { EmptyPrompt(Icons.Filled.SearchOff, "No cards match \"$query\".", art = EmptyArt.search) }
                     else -> {
                         item(key = "head:total") {
                             if (isWishlist) Text(
