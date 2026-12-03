@@ -1,6 +1,12 @@
 package com.mtgcompanion.app.ui.onboarding
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.mtgcompanion.app.R
 import com.mtgcompanion.app.ui.common.a11yHeading
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +76,35 @@ import com.mtgcompanion.app.ui.theme.Bg
 import com.mtgcompanion.app.ui.theme.EyebrowStyle
 import com.mtgcompanion.app.ui.theme.LocalAppColors
 
+/**
+ * The welcome flow's artwork: a candle-lit game table across the top of the screen, fading into the
+ * background so the steps read over its lower part. Dark theme only — it's a night scene, and on the
+ * light background the fade would turn muddy.
+ */
+@Composable
+private fun WelcomeBanner() {
+    val bg = Bg
+    Box(Modifier.fillMaxWidth().height(240.dp)) {
+        Image(
+            painterResource(R.drawable.welcome_banner),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
+            modifier = Modifier.matchParentSize()
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    0f to bg.copy(alpha = 0.45f),
+                    0.25f to Color.Transparent,
+                    0.6f to bg.copy(alpha = 0.4f),
+                    1f to bg
+                )
+            )
+        )
+    }
+}
+
 private fun titleOf(step: WelcomeStep) = when (step) {
     WelcomeStep.COLLECTION -> "Bring your collection"
     WelcomeStep.DECK -> "Your first deck"
@@ -116,10 +151,11 @@ fun WelcomeScreen(
     val index = step.ordinal
     val total = WelcomeStep.entries.size
 
-    Box(Modifier.fillMaxSize().background(Bg), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+        if (colors.isDark) WelcomeBanner()
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp)
+            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
@@ -138,6 +174,8 @@ fun WelcomeScreen(
                 }
                 if (step != WelcomeStep.DONE) TextButton(onClick = { onFinish("skipped") }) { Text("Skip", color = colors.accent) }
             }
+            // The heading starts where the banner has faded into the background.
+            if (colors.isDark) Spacer(Modifier.height(92.dp))
 
             Text(
                 (if (step == WelcomeStep.COLLECTION) "Welcome to Manabind" else "Step ${index + 1} of $total").uppercase(),
