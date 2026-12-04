@@ -29,6 +29,10 @@ owner wants the tablet badge — not needed.
 
 ## Feature graphic (required)
 
+**Made:** `play-store/feature-graphic.png` (1024 × 500, opaque PNG) — background painted with Gemini,
+wordmark and tagline laid over it from `wordmark.svg` and the app's own fonts. Upload it in Play
+Console › Main store listing › Feature graphic.
+
 - **1024 × 500 px**, PNG or JPEG, no transparency.
 - Background: the app's near-black (#0E0E10 or the theme's `Bg`) with a soft gold glow.
 - Left: the Manabind wordmark (manabind.com's `wordmark.svg`) in gold, and one line under it:
