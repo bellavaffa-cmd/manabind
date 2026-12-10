@@ -9,6 +9,15 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "scan-votes-frames",
+        "Scanner: quicker on clear names, picks the sharpest frame, and the picture can overrule a misread title",
+        "1) Scan › add mode, normal (not Fast) scanning: hold a card still with its name clear. It should go in after a single steady read — noticeably sooner than build 57. " +
+            "2) Scan while moving a little or in dim light: the card's picture now comes from the sharpest moment, not the last one. Say whether the right printing comes up more often. " +
+            "3) Scan a card whose title is hard to read (foil, glare, worn): if the picture and the set code agree it's another card, that card goes in instead of the misread one. Tell us any time this picks the wrong card. " +
+            "4) Scan two different cards whose names start alike one after the other (e.g. Llanowar Elves then Llanowar Visionary, or two \"Sword of …\"): the second one should now go in — before, it was often skipped as the same card. " +
+            "5) Holding the same card still should still not add it twice."
+    ),
+    TesterNote(
         "scan-on-phone",
         "Scanner: cards found on the phone, without waiting for the internet",
         "The scanner now looks a card's name up on the phone instead of asking Scryfall first, and picks the printing there too. " +

@@ -36,6 +36,11 @@ import com.mtgcompanion.app.data.ScanInFlight
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import com.mtgcompanion.app.data.sameCard
+import com.mtgcompanion.app.data.sameCardRead
+import com.mtgcompanion.app.data.cardVote
+import com.mtgcompanion.app.data.SHARP_PEAK_FADE
+import com.mtgcompanion.app.data.SHARP_ENOUGH_SHARE
+import com.mtgcompanion.app.data.readsNeeded
 import android.util.Log
 import android.os.SystemClock
 import android.content.Context
@@ -418,6 +423,22 @@ class ScanViewModel(
     private var blankFrameStreak = 0
     // Reads of the same title in a row; a card is looked up at STEADY_READS of them.
     private var steadyReads = 0
+    /** The sharpest the card has been lately (quickSharpness), fading frame by frame. */
+    private var sharpPeak = 0f
+    /** The sharpest frame of the title being read, and how sharp; its picture goes with the card. */
+    private var bestCut: GuideCut? = null
+    private var bestSharp = 0f
+
+    /** How sharp a guide cut is, measured on a small copy so it costs a few milliseconds. */
+    private fun quickSharpness(picture: Bitmap): Float? = runCatching {
+        val w = 320
+        val h = (picture.height * w / picture.width.coerceAtLeast(1)).coerceAtLeast(8)
+        val small = Bitmap.createScaledBitmap(picture, w, h, false)
+        val px = IntArray(w * h)
+        small.getPixels(px, 0, w, 0, 0, w, h)
+        if (small !== picture) small.recycle()
+        sharpness(px, w, h)
+    }.getOrNull()
     private val nameCache = HashMap<String, ScryfallCard>()
 
     // The card confirmed but not yet looked up, so it isn't looked up twice while it sits in view.
@@ -841,7 +862,20 @@ class ScanViewModel(
         // and don't re-look-up a title still in frame. A forced scan accepts whatever's in frame
         // right now instead of waiting.
         steadyReads = if (normalized == lastCandidate) steadyReads + 1 else 1
-        val stable = skipGuards || steadyReads >= _uiState.value.scanMode.steadyReads
+        // How sharp this frame is, against the sharpest the card has been lately; the sharpest frame
+        // of this title's run is the one whose picture goes with it.
+        val sharp = cut?.let { quickSharpness(it.picture) }
+        if (sharp != null) sharpPeak = maxOf(sharp, sharpPeak * SHARP_PEAK_FADE)
+        val sharpEnough = sharp == null || sharp >= sharpPeak * SHARP_ENOUGH_SHARE
+        if (normalized != lastCandidate || bestCut == null || (sharp ?: 0f) >= bestSharp) {
+            if (cut != null) { bestCut = cut; bestSharp = sharp ?: 0f }
+        }
+        // A title the phone knows as a card's whole name needs fewer reads (readsNeeded).
+        val names = cardIndexRepository.recognizer()?.index?.localNames
+        val exactName = names?.isExact(candidate) == true
+        val nearName = !exactName && names?.knows(candidate) == true
+        val needed = readsNeeded(_uiState.value.scanMode.steadyReads, exactName, nearName, sharpEnough)
+        val stable = skipGuards || steadyReads >= needed
         lastCandidate = normalized
         if (!stable || (!skipGuards && normalized == lastLookedUp)) {
             busy.set(false)
@@ -856,9 +890,13 @@ class ScanViewModel(
         // at the small print and for matching the art — both done in the lookup queue, off the
         // camera.
         val frameSet = if (fromFrame != null) null else parseSetCode(lines.map { it.text })
-        val grabFrame: (() -> Bitmap?)? = if (cut != null) ({ cut.picture }) else currentFrame
+        // The sharpest frame of this title's run, not just the last one.
+        val sharpest = bestCut?.takeIf { cut != null && it.guide == cut.guide } ?: cut
+        bestCut = null
+        bestSharp = 0f
+        val grabFrame: (() -> Bitmap?)? = if (sharpest != null) ({ sharpest.picture }) else currentFrame
         val rotation = image.rotationDegrees
-        val guide = cut?.guide ?: guideInImage(
+        val guide = sharpest?.guide ?: guideInImage(
             if (rotation == 90 || rotation == 270) image.height else image.width,
             if (rotation == 90 || rotation == 270) image.width else image.height,
             previewWidth, previewHeight, GUIDE_WIDTH, GUIDE_HEIGHT
@@ -870,7 +908,7 @@ class ScanViewModel(
         val captureId = capture.begin(candidate, seenBySight)
         // The guide cut when there was one, otherwise the whole frame — a scan with the guide
         // set aside is exactly the kind that goes wrong, so it must not be the one with no picture.
-        capture.frame(captureId, cut?.picture ?: runCatching { currentFrame?.invoke() }.getOrNull())
+        capture.frame(captureId, sharpest?.picture ?: runCatching { currentFrame?.invoke() }.getOrNull())
 
         viewModelScope.launch {
             // The copy is the only part that needs the frame itself; once it's taken the camera is
@@ -1022,7 +1060,7 @@ class ScanViewModel(
             for (c in listOf(named, card, shown)) seenAs += printingOf(c)
             // A card known by sight needs no reading to account for it: its look already did. A learned
             // correction is held to the read as the card the scanner came up with was.
-            accept(scan.candidate, shown, scan.forced || scan.seenBySight, exact = exact, confirmAs = card)?.let { row ->
+            accept(scan.candidate, shown, scan.forced || scan.seenBySight || local?.voted == true, exact = exact, confirmAs = card)?.let { row ->
                 if (local?.stub != true) nameCache[cacheKey] = named
                 if (local?.stub == true && shown === named) fillLater(row, named.id)
                 added = shown
@@ -1135,7 +1173,8 @@ class ScanViewModel(
         val exact: Boolean,
         val stub: Boolean,
         val seen: CardRecognizer.Recognized?,
-        val bySmallPrint: Boolean
+        val bySmallPrint: Boolean,
+        val voted: Boolean = false
     )
 
     /**
@@ -1155,40 +1194,63 @@ class ScanViewModel(
         recognizer: CardRecognizer?
     ): LocalFind? {
         val index = cardIndexRepository.recognizer()?.index ?: return null
-        val name = withContext(Dispatchers.Default) { runCatching { index.localNames.match(scan.candidate) }.getOrNull() } ?: return null
-        var entry = printing?.let { (set, number) -> index.printingAt(set, number)?.takeIf { sameCard(it.name, name) } }
+        var name = withContext(Dispatchers.Default) { runCatching { index.localNames.match(scan.candidate) }.getOrNull() } ?: return null
+        val exactTitle = index.localNames.isExact(scan.candidate)
+        // The printing the small print names, whatever card it is: one of the three votes.
+        val printedEntry = printing?.let { (set, number) -> index.printingAt(set, number) }
+        var entry = printedEntry?.takeIf { sameCard(it.name, name) }
         var bySmallPrint = entry != null
         var exact = entry != null
         var seen: CardRecognizer.Recognized? = null
+        // The look and the small print outvoted the title (cardVote): the title no longer has to match.
+        var voted = false
         if (recognizer != null && flat != null) {
             seen = withContext(Dispatchers.Default) {
                 runCatching { recognizer.recognize(flat, name, setCode ?: entry?.set, entry?.id) }.getOrNull()
             }
-            if (seen != null) {
+            val firstLook = seen
+            if (firstLook != null) {
+                var look: CardRecognizer.Recognized = firstLook
                 capture.flat(scan.captureId, flat.lookBitmap())
-                capture.sight(scan.captureId, name, setCode, entry != null, seen.anywhere, seen.named, seen.inSet, seen.printing)
-                looksLikeAnotherCard(name, seen.named, seen.anywhere)?.let { other ->
-                    _uiState.update { it.copy(status = "Read \"$name\", but it looks like ${other.name} — pick it below if so.") }
+                capture.sight(scan.captureId, name, setCode, entry != null, look.anywhere, look.named, look.inSet, look.printing)
+                val other = looksLikeAnotherCard(name, look.named, look.anywhere)
+                if (other != null) {
+                    // The picture says plainly it's another card. Two votes beat one (cardVote): the
+                    // small print naming that card too, or a title that was only near a name.
+                    val winner = cardVote(name, exactTitle, other.name, printedEntry?.name)
+                    if (winner != name) {
+                        capture.note(scan.captureId, "read \"$name\"; the look${if (printedEntry != null && sameCard(printedEntry.name, other.name)) " and small print" else ""} say ${other.name}")
+                        name = other.name
+                        voted = true
+                        val theirs = look.anywhere.filter { sameCard(it.entry.name, other.name) }
+                        entry = printedEntry?.takeIf { sameCard(it.name, other.name) }
+                        bySmallPrint = entry != null
+                        exact = entry != null
+                        look = CardRecognizer.Recognized(anywhere = look.anywhere, named = theirs, inSet = emptyList(), printing = null)
+                    } else {
+                        _uiState.update { it.copy(status = "Read \"$name\", but it looks like ${other.name} — pick it below if so.") }
+                    }
                 }
-                if (entry != null && !smallPrintAgrees(seen.printing, seen.named)) {
+                if (entry != null && !voted && !smallPrintAgrees(look.printing, look.named)) {
                     capture.note(scan.captureId, "small print said ${entry.set} #${entry.number}; overruled by the look")
                     entry = null
                     bySmallPrint = false
                 }
                 if (entry == null) {
-                    val pick = choosePrinting(seen.named, if (bySmallPrint || printing == null) seen.inSet else emptyList())
-                        ?: seen.named.firstOrNull()?.let { SightPick(it.entry, certain = false) }
+                    val pick = choosePrinting(look.named, if (bySmallPrint || printing == null) look.inSet else emptyList())
+                        ?: look.named.firstOrNull()?.let { SightPick(it.entry, certain = false) }
                     entry = pick?.entry
                     exact = pick?.certain == true
                 }
+                seen = look
             }
         }
         val found = entry ?: return null
-        printingById[found.id]?.let { return LocalFind(it, exact, false, seen, bySmallPrint) }
-        if (plainAdding()) return LocalFind(stubCard(found, name), exact, true, seen, bySmallPrint)
+        printingById[found.id]?.let { return LocalFind(it, exact, false, seen, bySmallPrint, voted) }
+        if (plainAdding()) return LocalFind(stubCard(found, name), exact, true, seen, bySmallPrint, voted)
         val full = runCatching { cardRepository.getCardsByIds(listOf(found.id)).firstOrNull() }.getOrNull() ?: return null
         printingById[full.id] = full
-        return LocalFind(full, exact, false, seen, bySmallPrint)
+        return LocalFind(full, exact, false, seen, bySmallPrint, voted)
     }
 
     /** Whether a scanned card simply goes on the Add cards list, where a stand-in can wait for its details. */
@@ -1478,13 +1540,7 @@ class ScanViewModel(
     }
 
     /** Guard against a mis-read set/number returning an unrelated card: names must roughly match. */
-    private fun looksLikeSameCard(ocrTitle: String, cardName: String): Boolean {
-        fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
-        val a = norm(ocrTitle)
-        val b = norm(cardName)
-        if (a.isEmpty() || b.isEmpty()) return false
-        return a.contains(b) || b.contains(a) || a.commonPrefixWith(b).length >= 4
-    }
+    private fun looksLikeSameCard(ocrTitle: String, cardName: String): Boolean = sameCardRead(ocrTitle, cardName)
 
     // ---- Put-away mode ----
 

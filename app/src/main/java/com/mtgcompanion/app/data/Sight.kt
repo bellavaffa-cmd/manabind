@@ -111,3 +111,20 @@ fun looksLikeAnotherCard(readName: String, named: List<IndexMatch>, anywhere: Li
  */
 fun smallPrintStands(entry: IndexEntry, named: List<IndexMatch>, printing: IndexMatch?, anywhere: List<IndexMatch>): Boolean =
     looksLikeAnotherCard(entry.name, named, anywhere) == null && smallPrintAgrees(printing, named)
+
+/**
+ * The card, when the title read [readName] and the look plainly says [lookName]: a vote of three — the
+ * title, the look and the small print ([printedName], the card its set code and number name, if read).
+ * The look wins with the small print beside it, or over a title that was only near a name (a letter or
+ * two misread); a title read letter for letter ([exactTitle]) and not contradicted by the small print
+ * stands, and the strip under the scan offers the look's card.
+ */
+fun cardVote(readName: String, exactTitle: Boolean, lookName: String, printedName: String?): String {
+    val printed = printedName?.let { p -> if (sameCard(p, lookName)) lookName else if (sameCard(p, readName)) readName else null }
+    return when {
+        printed == lookName -> lookName
+        printed == readName -> readName
+        !exactTitle -> lookName
+        else -> readName
+    }
+}

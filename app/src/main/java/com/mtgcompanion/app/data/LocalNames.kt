@@ -32,6 +32,12 @@ class LocalNames(names: Iterable<String>) {
         }
     }
 
+    /** Whether [title] is a card's whole name, letter for letter (either face's): one sharp read of it is enough. */
+    fun isExact(title: String): Boolean = exact[nameLetters(title)]?.let { it != AMBIGUOUS } == true
+
+    /** Whether [title] is a card's name to the phone at all — exactly or a letter or two off. */
+    fun knows(title: String): Boolean = match(title) != null
+
     /** The card named [title], as read by the camera — or null when the phone can't say for sure. */
     fun match(title: String): String? {
         val read = nameLetters(title)

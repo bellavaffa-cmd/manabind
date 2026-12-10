@@ -102,3 +102,35 @@ private fun distanceWithin(a: String, b: String, limit: Int): Boolean {
  */
 fun scanCacheKey(normalizedTitle: String, set: String?, number: String?): String =
     if (set == null || number == null) normalizedTitle else "$normalizedTitle|$set:$number"
+
+/**
+ * Whether a title the camera read ([read]) is the card called [name] still being held, or on its way:
+ * one name inside the other (a title half in frame), or a long name a letter or two off. Used to be
+ * any four letters in common at the start, which took a second "Llanowar …" card for the first and
+ * skipped it.
+ */
+fun sameCardRead(read: String, name: String): Boolean {
+    val a = letters(read)
+    val b = letters(name.substringBefore(" // "))
+    val whole = letters(name)
+    if (a.isEmpty() || b.isEmpty()) return false
+    if (a.contains(b) || b.contains(a) || whole.contains(a)) return true
+    return b.length > SHORT_NAME && kotlin.math.abs(a.length - b.length) <= 2 && distanceWithin(a, b, maxOf(1, b.length / 8))
+}
+
+/**
+ * How many reads of the same title running a card needs before it's looked up, given what the phone
+ * makes of the title: a card's whole name, letter for letter, on a frame as sharp as the card has
+ * been, needs one; a name a letter or two off, two; anything else, the mode's usual [steady].
+ */
+fun readsNeeded(steady: Int, exactName: Boolean, nearName: Boolean, sharpEnough: Boolean): Int = when {
+    exactName && sharpEnough -> 1
+    exactName || nearName -> minOf(2, steady)
+    else -> steady
+}
+
+/** A frame is sharp enough when it's at least this share of the sharpest the card has been lately. */
+const val SHARP_ENOUGH_SHARE = 0.75f
+
+/** How fast the remembered sharpest falls away per frame, so a new card or new light resets it. */
+const val SHARP_PEAK_FADE = 0.97f
