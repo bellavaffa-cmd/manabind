@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
@@ -58,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -226,6 +228,10 @@ fun PlaceScreen(
     var editing by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    // Import a list into the place (ImportIntoPlace.kt): the dialog open, and how far it's got.
+    var importing by remember { mutableStateOf(false) }
+    var importProgress by remember { mutableStateOf<ImportProgress>(ImportProgress.Idle) }
+    val importScope = androidx.compose.runtime.rememberCoroutineScope()
     var sizing by remember { mutableStateOf(false) }
     var splitting by remember { mutableStateOf(false) }
     var ruleOrder by remember { mutableStateOf(false) }
@@ -272,6 +278,11 @@ fun PlaceScreen(
                                 text = { Text("Change size", color = colors.textPrimary) },
                                 leadingIcon = { Icon(Icons.Filled.Inventory2, null, tint = colors.textMuted) },
                                 onClick = { menu = false; sizing = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Import a list or CSV", color = colors.textPrimary) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, tint = colors.textMuted) },
+                                onClick = { menu = false; importProgress = ImportProgress.Idle; importing = true }
                             )
                             DropdownMenuItem(
                                 text = { Text("Lend cards from here", color = colors.textPrimary) },
@@ -702,6 +713,40 @@ fun PlaceScreen(
             onDismiss = { reviewing = false }
         )
     }
+    if (place != null && importing) {
+        ImportCardsDialog(
+            title = "Import into ${place.name}",
+            askName = false,
+            progress = importProgress,
+            intoPlace = place.name,
+            onImport = { _, text, _ ->
+                val lines = com.mtgcompanion.app.data.parseCardList(text).lines
+                if (lines.isNotEmpty()) importScope.launch {
+                    importProgress = ImportProgress.Working(0, lines.size)
+                    importProgress = try {
+                        val result = com.mtgcompanion.app.data.CardListImporter().resolve(lines) { done, total -> importProgress = ImportProgress.Working(done, total) }
+                        val cards = com.mtgcompanion.app.data.placeImportCards(result)
+                        val facts = result.cards.associate { it.card.id to com.mtgcompanion.app.data.cardFactsOf(it.card) }
+                        val done = kotlinx.coroutines.CompletableDeferred<com.mtgcompanion.app.data.PlaceImportCounts>()
+                        onChange { cols ->
+                            val (next, counts) = com.mtgcompanion.app.data.importIntoPlace(cols, place.id, cards) { e -> facts[e.scryfallId] ?: cardData?.get(e.scryfallId)?.let { com.mtgcompanion.app.data.cardFactsOf(it) } }
+                            done.complete(counts)
+                            next
+                        }
+                        val counts = kotlinx.coroutines.withTimeoutOrNull(30_000) { done.await() } ?: com.mtgcompanion.app.data.PlaceImportCounts(added = result.added)
+                        if (result.cards.isNotEmpty()) com.mtgcompanion.app.data.usage.Usage.action(com.mtgcompanion.app.data.usage.UsageAction.CARDS_IMPORTED)
+                        ImportProgress.Done(result, place.name, placeImportNote(counts, place.name))
+                    } catch (e: java.io.IOException) {
+                        ImportProgress.Failed("You're offline — try again when you're connected.")
+                    } catch (e: Exception) {
+                        ImportProgress.Failed(e.message ?: "Something went wrong.")
+                    }
+                }
+            },
+            onDismiss = { importing = false; importProgress = ImportProgress.Idle }
+        )
+    }
+
     if (place != null && deleting) {
         val here = cards.sumOf { it.line.qty }
         val inside = childrenOf(places, place.id)
@@ -787,3 +832,15 @@ private fun ViewChip(label: String, on: Boolean, onClick: () -> Unit) {
     )
 }
 
+
+/** What an import into a place did, in a sentence: "12 cards are in Red box now: 8 added, 3 moved here, 1 given this place." */
+internal fun placeImportNote(c: com.mtgcompanion.app.data.PlaceImportCounts, place: String): String {
+    val parts = listOfNotNull(
+        if (c.added > 0) "${c.added} added" else null,
+        if (c.placed > 0) "${c.placed} you had with no place given this one" else null,
+        if (c.moved > 0) "${c.moved} moved here from other places" else null,
+        if (c.alreadyHere > 0) "${c.alreadyHere} already here" else null
+    )
+    val n = c.total
+    return "$n ${if (n == 1) "card is" else "cards are"} in $place now" + if (parts.isEmpty()) "." else ": ${parts.joinToString(", ")}."
+}

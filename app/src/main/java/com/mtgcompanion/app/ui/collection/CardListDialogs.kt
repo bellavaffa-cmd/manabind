@@ -69,11 +69,32 @@ import kotlinx.coroutines.withContext
 
 private const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
+/** A .txt or .csv card list the user picked, as text; null when it can't be read or is over 5 MB. */
+suspend fun readCardListFile(context: android.content.Context, uri: android.net.Uri): String? = withContext(Dispatchers.IO) {
+    runCatching {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            var tooBig = false
+            while (true) {
+                val n = stream.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+                if (out.size() > MAX_IMPORT_BYTES) { tooBig = true; break }
+            }
+            if (tooBig) null else out.toString(Charsets.UTF_8.name())
+        }
+    }.getOrNull()
+}
+
+/** The kinds of file a card list can be picked as. */
+val CARD_LIST_FILE_TYPES = arrayOf("text/*", "application/csv", "application/octet-stream")
+
 /** Where an import is up to. */
 sealed interface ImportProgress {
     data object Idle : ImportProgress
     data class Working(val done: Int, val total: Int) : ImportProgress
-    data class Done(val result: ImportResult, val binderName: String) : ImportProgress
+    data class Done(val result: ImportResult, val binderName: String, val note: String? = null) : ImportProgress
     data class Failed(val message: String) : ImportProgress
 }
 
@@ -90,7 +111,9 @@ fun ImportCardsDialog(
     onDismiss: () -> Unit,
     startInNewBinder: Boolean = true,
     /** The user's storage places, for a CSV that says where its cards are kept (ImportPlaces.kt). */
-    places: List<StoragePlace> = emptyList()
+    places: List<StoragePlace> = emptyList(),
+    /** Importing into this storage place (ImportIntoPlace.kt): every card goes here, so a CSV's location column is left aside. */
+    intoPlace: String? = null
 ) {
     // With [askName], cards go to a new binder or — "No binder" — the Unsorted pile.
     var newBinder by remember { mutableStateOf(startInNewBinder) }
@@ -115,22 +138,7 @@ fun ImportCardsDialog(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             fileError = null
-            val read = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { stream ->
-                        val out = java.io.ByteArrayOutputStream()
-                        val buffer = ByteArray(8192)
-                        var tooBig = false
-                        while (true) {
-                            val n = stream.read(buffer)
-                            if (n < 0) break
-                            out.write(buffer, 0, n)
-                            if (out.size() > MAX_IMPORT_BYTES) { tooBig = true; break }
-                        }
-                        if (tooBig) null else out.toString(Charsets.UTF_8.name())
-                    }
-                }.getOrNull()
-            }
+            val read = readCardListFile(context, uri)
             if (read == null) fileError = "That file couldn't be read (5 MB at most)."
             else {
                 text = read
@@ -149,7 +157,7 @@ fun ImportCardsDialog(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val r = progress.result
-                    Text("Added ${r.added} ${if (r.added == 1) "card" else "cards"}${if (r.foils > 0) " (${r.foils} foil)" else ""} to ${progress.binderName}.")
+                    Text(progress.note ?: "Added ${r.added} ${if (r.added == 1) "card" else "cards"}${if (r.foils > 0) " (${r.foils} foil)" else ""} to ${progress.binderName}.")
                     if (r.missing.isNotEmpty()) {
                         Text("Couldn't find ${if (r.missing.size == 1) "this one" else "these ${r.missing.size}"}:", color = colors.textMuted)
                         Text(
@@ -177,6 +185,13 @@ fun ImportCardsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted
                 )
+                if (intoPlace != null) {
+                    Text(
+                        "Every card goes into $intoPlace, as if you'd scanned it there: copies you own with no place are given it, copies elsewhere move here, and cards you don't own yet are added.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textDim
+                    )
+                }
                 if (askName) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillChip("No binder", !newBinder, { newBinder = false })
@@ -217,7 +232,7 @@ fun ImportCardsDialog(
                         )
                     }
                 }
-                if (counts.isNotEmpty()) {
+                if (counts.isNotEmpty() && intoPlace == null) {
                     ImportPlacesSection(counts, targets, places, enabled = !working) { key, t -> targets[key] = t }
                 }
                 if (progress is ImportProgress.Working) {

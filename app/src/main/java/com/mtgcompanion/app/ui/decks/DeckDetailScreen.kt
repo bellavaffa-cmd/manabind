@@ -1237,6 +1237,16 @@ private fun ImportResultDialog(state: ImportState, onDismiss: () -> Unit) {
 @Composable
 private fun ImportDialog(onDismiss: () -> Unit, onImport: (String) -> Unit, initial: String = "") {
     var text by remember { mutableStateOf(initial) }
+    // A .txt or .csv file (ManaBox, Moxfield, Archidekt…) instead of pasting.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val fileScope = androidx.compose.runtime.rememberCoroutineScope()
+    var fileError by remember { mutableStateOf<String?>(null) }
+    val filePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) fileScope.launch {
+            val read = com.mtgcompanion.app.ui.collection.readCardListFile(context, uri)
+            if (read == null) fileError = "That file couldn't be read (5 MB at most)." else { fileError = null; text = read }
+        }
+    }
     AlertDialog(
         containerColor = Surface,
         onDismissRequest = onDismiss,
@@ -1244,7 +1254,7 @@ private fun ImportDialog(onDismiss: () -> Unit, onImport: (String) -> Unit, init
         text = {
             Column {
                 Text(
-                    "Paste a decklist — one card per line, e.g. \"1 Sol Ring\". Cards are matched on Scryfall and added to this deck.",
+                    "Paste a decklist — one card per line, e.g. \"1 Sol Ring\" — or choose a .txt or .csv file from ManaBox, Moxfield, Archidekt and the like. Cards are matched on Scryfall and added to this deck.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted
                 )
@@ -1263,6 +1273,8 @@ private fun ImportDialog(onDismiss: () -> Unit, onImport: (String) -> Unit, init
                         cursorColor = Gold
                     )
                 )
+                TextButton(onClick = { filePicker.launch(com.mtgcompanion.app.ui.collection.CARD_LIST_FILE_TYPES) }) { Text("Choose a file", color = Gold) }
+                fileError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {

@@ -9,30 +9,18 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
-        "table-texture",
-        "Life counter: wood, felt, parchment or stone player cards",
-        "1) Open the life counter › its menu › Settings › Player cards › Table texture: pick Wood. Every player card keeps its colour but gets wood planks running through it; Felt, Parchment and Stone the same with their own grain. Off puts the plain colours back. " +
-            "2) Try it with 2, 4 and 6 players and different layouts: the texture fills each card without stretching, tall or wide. " +
-            "3) Check every number, name, counter and the + / − hints still read easily on each colour, including yellow and white cards. " +
-            "4) Give one player their own picture (swipe down on their card): that card shows the picture, not the texture. " +
-            "5) Close and reopen the app: the texture you picked is still on."
+        "import-into-place",
+        "Import a list or CSV into a place",
+        "1) Export a CSV from ManaBox (or Moxfield, Archidekt, Deckbox…), or write a short list like \"4 Lightning Bolt\". " +
+            "2) Collection › Places › open a box, deck box, shelf, binder place or any other › the ••• menu › Import a list or CSV. Choose the file (or paste), then Import. " +
+            "3) Every card goes into that place, as if you'd scanned it there: cards you own with no place are given it, cards in another place move here, and cards you don't own yet are added (to No binder, kept here). The summary at the end says how many of each. " +
+            "4) Import the same file into the same place again: nothing doubles — it says they're already here. " +
+            "5) In a box sorted by rule (colour, set…), imported cards land in the right sections; in a binder place they fill the next empty pockets."
     ),
     TesterNote(
-        "empty-art",
-        "Empty lists have pictures",
-        "In the dark theme, every \"nothing here yet\" message now shows a small painted picture instead of the grey icon, in the same candle-lit style as the welcome banner. Look at as many as you can — the picture should fit what the screen says, sit softly on the background with no hard square edge, and the text and buttons under it should read as before: " +
-            "Collection › Cards with no cards (an empty binder) · Binders tab with no binders (binder) · No binder when everything is sorted (a neat card stack) · Wishlist empty (a wish-list scroll) and while it loads (an hourglass) · Places with none (a wooden box) · Lending: nothing lent / nothing borrowed (a card tied with a ribbon) · Graded cards (a card in a case) · Collection value with no history (coins and scales) · New sets with nothing out (a wrapped parcel) and a set's \"nothing wanted\" list (scroll) · " +
-            "Decks with no decks (an empty deck box) · Events with none (a trophy) · Messages with none (a sealed letter) · Friends' activity with nothing yet (a notice board) · Playgroup with no games yet (dice) · " +
-            "any search or filter that matches nothing (a magnifying glass) · airplane mode on New sets or card search (an unlit lantern). " +
-            "Switch to the light theme: the grey icons come back, as before."
-    ),
-    TesterNote(
-        "welcome-banner",
-        "The welcome screen has artwork",
-        "1) Settings › Getting started opens the welcome screen. In the dark theme a candle-lit game table now runs across the top and fades into the background; the progress dots and Skip sit over its top, \"Welcome to Manabind\" and the title start where it has faded. Check everything reads easily. " +
-            "2) Step through all four steps (Next / Later / Back): the picture stays at the top of each. Scroll a long step: the picture scrolls away with the page. " +
-            "3) Switch the accent colour (gold, sapphire, amethyst, ruby, emerald) in Settings and look again: the picture should suit each one. " +
-            "4) Switch to the light theme: the welcome screen has no picture there, as before. " +
-            "5) Turn the phone sideways or try a tablet if you have one: the picture fills the width without stretching."
+        "deck-import-file",
+        "Decks: import a CSV file",
+        "Open a deck › Import list › Choose a file, and pick a .csv or .txt from ManaBox, Moxfield or Archidekt. The list fills in; Import adds the cards to the deck as a pasted list does. " +
+            "Binders and cubes already took files — check a ManaBox CSV still imports into a binder (binder › ••• › Import) and a cube."
     )
 )
