@@ -108,6 +108,10 @@ import com.mtgcompanion.app.data.SortRecipe
 import com.mtgcompanion.app.data.SortStart
 import com.mtgcompanion.app.data.bestPlaceByRule
 import com.mtgcompanion.app.data.intoPlaces
+import com.mtgcompanion.app.data.ScanAlternative
+import com.mtgcompanion.app.data.STRIP_SIZE
+import com.mtgcompanion.app.data.scanAlternatives
+import com.mtgcompanion.app.data.scryfallSmallImage
 import com.mtgcompanion.app.data.recipesOf
 import com.mtgcompanion.app.data.isTemplate
 import com.mtgcompanion.app.data.scannerStart
@@ -991,7 +995,9 @@ class ScanViewModel(
             // The name is settled by now; by sight, which of its printings is in hand — or whether
             // the printing the small print named is borne out.
             val printed = printing != null && named.set.equals(printing.first, ignoreCase = true)
+            lastSeen = null
             val sight = if (recognizer != null && flat != null) sightPrinting(recognizer, flat, named, setCode, printed, scan.captureId) else null
+            val seenForStrip = lastSeen
             val card = sight?.card ?: named
             // What was read, as read, and what the scanner made of it: the key a correction is learned
             // by (ScanCorrections.kt). Corrected before, the card it really was goes in instead.
@@ -1022,6 +1028,7 @@ class ScanViewModel(
                 })
                 if (applied != null) learnedApplied(row, applied)
                 else if (recognizer == null) matchArt(row, card, look, setCode)
+                offerVersions(row, shown, seenForStrip)
             }
         } catch (e: Exception) {
             if (recipeGate() != null) {
@@ -1078,6 +1085,7 @@ class ScanViewModel(
             runCatching { recognizer.recognize(flat, named.name, setCode, if (printed) named.id else null) }.getOrNull()
         } ?: return null
         timing("by sight", started)
+        lastSeen = seen
         capture.flat(captureId, flat.lookBitmap())
         capture.sight(captureId, named.name, setCode, printed, seen.anywhere, seen.named, seen.inSet, seen.printing)
         looksLikeAnotherCard(named.name, seen.named, seen.anywhere)?.let { other ->
@@ -1111,6 +1119,9 @@ class ScanViewModel(
 
     /** A printing decided by sight, and whether it's certain. */
     private class SightResult(val card: ScryfallCard, val certain: Boolean)
+
+    /** What the index made of the card being looked up, for its version strip; one lookup at a time, so one field. */
+    private var lastSeen: CardRecognizer.Recognized? = null
 
     /** Printings fetched by id this session, for a card seen by sight more than once. */
     private val printingById = mutableMapOf<String, ScryfallCard>()
@@ -2320,7 +2331,9 @@ class ScanViewModel(
     data class PanelState(
         val rows: List<Long> = emptyList(),
         val how: Map<Long, ScanHow> = emptyMap(),
-        val cameraReads: Pair<Long, Pair<String, String>>? = null
+        val cameraReads: Pair<Long, Pair<String, String>>? = null,
+        /** The version strip under a row (ScanAlternatives.kt): the printings and cards it looks most like, the shown one first. */
+        val alternatives: Map<Long, List<ScanAlternative>> = emptyMap()
     )
 
     private val _panel = MutableStateFlow(PanelState())
@@ -2355,10 +2368,44 @@ class ScanViewModel(
     }
 
     /** The panel's Undo: that scan off the pile; the panel goes back to the scan before it. */
+    /**
+     * The version strip under [rowId]: from what the index saw, at once; without it (Fast mode, no
+     * index yet, no edges found), the card's printings from Scryfall, newest first, once they load.
+     */
+    private fun offerVersions(rowId: Long, shown: ScryfallCard, seen: CardRecognizer.Recognized?) {
+        val me = ScanAlternative(shown.id, shown.name, shown.set.orEmpty(), shown.collectorNumber.orEmpty(), stripImageOf(shown))
+        if (seen != null) {
+            val strip = scanAlternatives(shown.id, shown.name, me, seen.named, seen.anywhere)
+            if (strip.size > 1) { _panel.update { it.copy(alternatives = it.alternatives + (rowId to strip)) }; return }
+        }
+        viewModelScope.launch {
+            val printings = runCatching { cardRepository.getPrintings(shown.name, pages = 1) }.getOrDefault(emptyList())
+            printings.forEach { printingById[it.id] = it }
+            val strip = listOf(me) + printings.filter { it.id != shown.id }.take(STRIP_SIZE - 1).map {
+                ScanAlternative(it.id, it.name, it.set.orEmpty(), it.collectorNumber.orEmpty(), stripImageOf(it))
+            }
+            if (strip.size > 1) _panel.update { if (rowId in it.rows) it.copy(alternatives = it.alternatives + (rowId to strip)) else it }
+        }
+    }
+
+    private fun stripImageOf(c: ScryfallCard): String? =
+        c.imageUris?.small ?: c.cardFaces?.firstOrNull()?.imageUris?.small ?: scryfallSmallImage(c.id)
+
+    /** A version tapped in the strip: the row becomes it, as if picked in the printing picker. */
+    fun pickAlternative(rowId: Long, alt: ScanAlternative) {
+        printingById[alt.id]?.let { setPrinting(rowId, it); return }
+        viewModelScope.launch {
+            val card = runCatching { cardRepository.getCardsByIds(listOf(alt.id)).firstOrNull() }.getOrNull()
+            if (card == null) { _uiState.update { it.copy(status = "Couldn't load ${alt.name} — check the connection.") }; return@launch }
+            printingById[card.id] = card
+            setPrinting(rowId, card)
+        }
+    }
+
     fun undoScan(rowId: Long) {
         val row = _uiState.value.scannedCards.firstOrNull { it.id == rowId } ?: return
         removeScan(rowId)
-        _panel.update { it.copy(rows = it.rows - rowId, cameraReads = it.cameraReads?.takeIf { r -> r.first != rowId }) }
+        _panel.update { it.copy(rows = it.rows - rowId, cameraReads = it.cameraReads?.takeIf { r -> r.first != rowId }, alternatives = it.alternatives - rowId) }
         _uiState.update { it.copy(status = "${row.card.name} taken off the list") }
     }
 

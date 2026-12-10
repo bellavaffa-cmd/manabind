@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.mtgcompanion.app.data.ScanAlternative
 import com.mtgcompanion.app.data.Collection
 import com.mtgcompanion.app.data.Deck
 import com.mtgcompanion.app.data.Money
@@ -171,7 +173,9 @@ fun LastScannedOverlay(
             onChangePrinting = { onChangePrinting(shown.row) },
             onUndo = { viewModel.undoScan(shown.row.id) },
             onFoil = if (shown.row.card.canBeFoil) ({ foil -> viewModel.setFoil(shown.row.id, foil) }) else null,
-            onUseCamera = { viewModel.useCameraPrinting(shown.row.id) }
+            onUseCamera = { viewModel.useCameraPrinting(shown.row.id) },
+            alternatives = panel.alternatives[shown.row.id].orEmpty(),
+            onPickAlternative = { viewModel.pickAlternative(shown.row.id, it) }
         )
     }
 }
@@ -187,7 +191,9 @@ private fun LastScannedPanel(
     onChangePrinting: () -> Unit,
     onUndo: () -> Unit,
     onFoil: ((Boolean) -> Unit)?,
-    onUseCamera: () -> Unit
+    onUseCamera: () -> Unit,
+    alternatives: List<ScanAlternative> = emptyList(),
+    onPickAlternative: (ScanAlternative) -> Unit = {}
 ) {
     val row = last.row
     val card = row.card
@@ -297,6 +303,9 @@ private fun LastScannedPanel(
                 Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo this scan", tint = TextMuted)
             }
         }
+        if (alternatives.size > 1) {
+            VersionStrip(alternatives, card.id, onPick = onPickAlternative, onMore = onChangePrinting)
+        }
         if (mismatch != null) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -319,6 +328,67 @@ private fun LastScannedPanel(
                         .clickable(role = Role.Button, onClick = onUseCamera)
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
+            }
+        }
+    }
+}
+
+/**
+ * The version strip (ScanAlternatives.kt): the printing shown, outlined, then the others it looks
+ * most like, and any other card it could be; tap one to swap the row to it. "More" opens the full
+ * printing picker.
+ */
+@Composable
+private fun VersionStrip(
+    versions: List<ScanAlternative>,
+    shownId: String,
+    onPick: (ScanAlternative) -> Unit,
+    onMore: () -> Unit
+) {
+    androidx.compose.foundation.lazy.LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    ) {
+        items(versions.size, key = { versions[it].id }) { i ->
+            val v = versions[i]
+            val chosen = v.id == shownId
+            val label = if (v.otherCard) v.name else "${v.set.uppercase()} ${v.number}"
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .width(58.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(BorderStroke(if (chosen) 2.dp else 1.dp, if (chosen) Gold else BorderColor.copy(alpha = 0.6f)), RoundedCornerShape(6.dp))
+                    .clickable(enabled = !chosen, role = Role.Button, onClickLabel = "Use this version") { onPick(v) }
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = (if (v.otherCard) "Another card: ${v.name}, " else "") + "${v.set.uppercase()} number ${v.number}" + if (chosen) ", shown" else ""
+                    }
+                    .padding(3.dp)
+            ) {
+                AsyncImage(
+                    model = v.imageUrl,
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 52.dp, height = 72.dp).clip(RoundedCornerShape(3.dp))
+                )
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (chosen) Gold else if (v.otherCard) LocalAppColors.current.warning else TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        item(key = "more") {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(width = 58.dp, height = 94.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(BorderStroke(1.dp, BorderColor.copy(alpha = 0.6f)), RoundedCornerShape(6.dp))
+                    .clickable(role = Role.Button, onClickLabel = "Every printing", onClick = onMore)
+            ) {
+                Text("More", style = MaterialTheme.typography.labelMedium, color = Gold)
             }
         }
     }

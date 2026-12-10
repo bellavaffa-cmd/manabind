@@ -9,18 +9,13 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
-        "import-into-place",
-        "Import a list or CSV into a place",
-        "1) Export a CSV from ManaBox (or Moxfield, Archidekt, Deckbox…), or write a short list like \"4 Lightning Bolt\". " +
-            "2) Collection › Places › open a box, deck box, shelf, binder place or any other › the ••• menu › Import a list or CSV. Choose the file (or paste), then Import. " +
-            "3) Every card goes into that place, as if you'd scanned it there: cards you own with no place are given it, cards in another place move here, and cards you don't own yet are added (to No binder, kept here). The summary at the end says how many of each. " +
-            "4) Import the same file into the same place again: nothing doubles — it says they're already here. " +
-            "5) In a box sorted by rule (colour, set…), imported cards land in the right sections; in a binder place they fill the next empty pockets."
-    ),
-    TesterNote(
-        "deck-import-file",
-        "Decks: import a CSV file",
-        "Open a deck › Import list › Choose a file, and pick a .csv or .txt from ManaBox, Moxfield or Archidekt. The list fills in; Import adds the cards to the deck as a pasted list does. " +
-            "Binders and cubes already took files — check a ManaBox CSV still imports into a binder (binder › ••• › Import) and a cube."
+        "version-strip",
+        "Scanner: pick the right version under every scan",
+        "1) Scan › add mode, with the last-scanned panel on (Settings › Scanner). Scan a card that has several printings (Sol Ring, Lightning Bolt, a basic land). Under the card, a strip of small pictures now appears: the version the scanner chose, outlined in gold, then the others it looks most like. " +
+            "2) If the scanner chose the wrong one, tap the right picture: the row changes to it at once and the panel says Picked. Scan the same card again later: it should now come up as the one you picked. " +
+            "3) When the card looks a lot like another card altogether, that card appears in the strip too, with its name in amber. Tap it if that's the one. " +
+            "4) More, at the end of the strip, opens the full list of printings as the swap button does. " +
+            "5) Try Fast mode too (scanner menu): the strip still appears, a moment later, with the newest printings. " +
+            "6) Tell us if the strip ever shows the wrong card's versions, slows scanning down, or covers the card."
     )
 )

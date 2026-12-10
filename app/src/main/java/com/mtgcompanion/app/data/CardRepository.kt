@@ -54,14 +54,16 @@ class CardRepository {
     suspend fun getPrintings(
         cardName: String,
         set: String? = null,
-        onPage: ((soFar: List<ScryfallCard>, total: Int?) -> Unit)? = null
+        onPage: ((soFar: List<ScryfallCard>, total: Int?) -> Unit)? = null,
+        /** At most this many pages of 175 — 1 for a quick look at the newest printings. */
+        pages: Int = MOST_PRINTING_PAGES
     ): List<ScryfallCard> {
         return try {
             val all = mutableListOf<ScryfallCard>()
             // [set] narrows it to that one set's printings — a handful, in one request.
             val query = "!\"$cardName\"" + (set?.let { " set:${it.lowercase()}" } ?: "")
             // Scryfall answers 175 printings at a time; a basic land runs to hundreds of them.
-            for (page in 1..MOST_PRINTING_PAGES) {
+            for (page in 1..pages.coerceIn(1, MOST_PRINTING_PAGES)) {
                 val response = api.searchCards(
                     query = query, page = page, unique = "prints", order = "released"
                 )
