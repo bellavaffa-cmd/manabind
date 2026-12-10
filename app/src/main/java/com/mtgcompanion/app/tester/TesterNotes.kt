@@ -9,6 +9,11 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "scan-open-crash",
+        "Scanner: no longer crashes on opening",
+        "Builds 57–59 crashed as soon as the scanner opened. Open the scanner from every place you use it (Add cards, a deck, a place, sort, put away) and check it opens; then go through the notes below."
+    ),
+    TesterNote(
         "scan-light",
         "Scanner: the light comes on by itself in the dark, and it warns about glare",
         "1) Scan in a dim room with the phone's light off: after about a second of dark, the light should come on by itself and the scanner say so. Cards should then read. " +
