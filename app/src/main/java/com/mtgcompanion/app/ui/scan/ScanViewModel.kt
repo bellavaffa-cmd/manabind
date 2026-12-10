@@ -448,6 +448,12 @@ class ScanViewModel(
     // list keeps scan order, and Scryfall is asked no faster than before — only the camera stops
     // waiting on it.
     private val lookups = Channel<PendingScan>(Channel.UNLIMITED)
+    /**
+     * Rows shown with a stand-in, waiting for their card's details: row id to printing id. Declared up
+     * here, before the init block that starts fillStandIns: declared below it, it was still null when
+     * that coroutine ran on the main thread at once — the scanner crashed on opening.
+     */
+    private val toFill = Channel<Pair<Long, String>>(Channel.UNLIMITED)
 
 
     /** Switches between Fast and Accurate scanning; kept for next time. */
@@ -1277,8 +1283,6 @@ class ScanViewModel(
         )
     }
 
-    /** Rows shown with a stand-in, waiting for their card's details: row id to printing id. */
-    private val toFill = Channel<Pair<Long, String>>(Channel.UNLIMITED)
 
     private fun fillLater(rowId: Long, printingId: String) {
         toFill.trySend(rowId to printingId)
