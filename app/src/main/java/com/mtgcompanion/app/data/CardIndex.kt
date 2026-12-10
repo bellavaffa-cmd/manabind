@@ -144,6 +144,9 @@ class CardIndex(bytes: ByteArray) {
     /** The set code of row [row]'s printing. */
     fun setOf(row: Int): String = sets[setOf[row].toInt() and 0xFFFF]
 
+    /** The scanner's on-phone name lookup over every card name here (LocalNames.kt), built the first time it's asked for. */
+    val localNames: LocalNames by lazy { LocalNames(names.toSet()) }
+
     /** The rows of every printing of [name] (either face's name, for a double-faced card). */
     fun rowsNamed(name: String): IntArray = byName[name.lowercase()] ?: IntArray(0)
 

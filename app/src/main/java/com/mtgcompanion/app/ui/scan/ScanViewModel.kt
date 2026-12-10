@@ -34,6 +34,8 @@ import com.mtgcompanion.app.data.relativeTo
 import com.mtgcompanion.app.data.clampedTo
 import com.mtgcompanion.app.data.ScanInFlight
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import com.mtgcompanion.app.data.sameCard
 import android.util.Log
 import android.os.SystemClock
 import android.content.Context
@@ -595,6 +597,7 @@ class ScanViewModel(
         // it's checked every few days for new sets.
         cardIndexRepository.refresh()
         viewModelScope.launch { for (scan in lookups) lookUp(scan) }
+        viewModelScope.launch { fillStandIns() }
         viewModelScope.launch {
             settingsRepository.scanMode.collect { mode -> _uiState.update { it.copy(scanMode = mode) } }
         }
@@ -990,14 +993,18 @@ class ScanViewModel(
                 confirmRead(scan.candidate, it.name, it.flavorName) == Confirmation.YES
             }
             started = SystemClock.elapsedRealtime()
-            val named = cached ?: resolveCard(scan.candidate, printing)
-            if (cached == null) timing("lookup", started)
+            // On the phone first (localLookUp): the name from the card index's names, the printing
+            // from the small print or the look — no network wait unless the details aren't here yet.
+            val local = if (cached == null) localLookUp(scan, printing, setCode, flat, recognizer) else null
+            if (local != null) timing("lookup on the phone${if (local.stub) ", details to follow" else ""}", started)
+            val named = cached ?: local?.card ?: resolveCard(scan.candidate, printing)
+            if (cached == null && local == null) timing("lookup", started)
             // The name is settled by now; by sight, which of its printings is in hand — or whether
             // the printing the small print named is borne out.
             val printed = printing != null && named.set.equals(printing.first, ignoreCase = true)
             lastSeen = null
-            val sight = if (recognizer != null && flat != null) sightPrinting(recognizer, flat, named, setCode, printed, scan.captureId) else null
-            val seenForStrip = lastSeen
+            val sight = if (local == null && recognizer != null && flat != null) sightPrinting(recognizer, flat, named, setCode, printed, scan.captureId) else null
+            val seenForStrip = local?.seen ?: lastSeen
             val card = sight?.card ?: named
             // What was read, as read, and what the scanner made of it: the key a correction is learned
             // by (ScanCorrections.kt). Corrected before, the card it really was goes in instead.
@@ -1009,19 +1016,21 @@ class ScanViewModel(
             }
             val applied = if (fixed != null) fix else null
             val shown = fixed ?: card
-            val exact = applied != null || (if (sight != null) sight.certain else printed)
+            val exact = applied != null || (if (local != null) local.exact else if (sight != null) sight.certain else printed)
             sightWasCertain = exact
             if (applied != null) Log.d("ScanTiming", "learned (${applied.kind}): ${card.name} ${card.set} #${card.collectorNumber} is ${shown.name} ${shown.set} #${shown.collectorNumber}")
             for (c in listOf(named, card, shown)) seenAs += printingOf(c)
             // A card known by sight needs no reading to account for it: its look already did. A learned
             // correction is held to the read as the card the scanner came up with was.
             accept(scan.candidate, shown, scan.forced || scan.seenBySight, exact = exact, confirmAs = card)?.let { row ->
-                nameCache[cacheKey] = named
+                if (local?.stub != true) nameCache[cacheKey] = named
+                if (local?.stub == true && shown === named) fillLater(row, named.id)
                 added = shown
                 addedRow = row
                 readings[row] = reading
                 noteHow(row, when {
                     applied != null -> ScanHow.LEARNED
+                    local != null -> if (local.bySmallPrint) ScanHow.SMALL_PRINT else ScanHow.NAME
                     printed && sight == null -> ScanHow.SMALL_PRINT
                     scan.seenBySight -> ScanHow.SIGHT
                     else -> ScanHow.NAME
@@ -1119,6 +1128,123 @@ class ScanViewModel(
 
     /** A printing decided by sight, and whether it's certain. */
     private class SightResult(val card: ScryfallCard, val certain: Boolean)
+
+    /** A card found on the phone (localLookUp): the card, or a stand-in whose details follow ([stub]). */
+    private class LocalFind(
+        val card: ScryfallCard,
+        val exact: Boolean,
+        val stub: Boolean,
+        val seen: CardRecognizer.Recognized?,
+        val bySmallPrint: Boolean
+    )
+
+    /**
+     * The card looked up on the phone, with no network wait: its name from the card index's names
+     * (LocalNames.kt), its printing from the small print if it read and the look bears it out, else
+     * from the look (one model run, the same rules as sightPrinting). The plain scanner then shows a
+     * stand-in at once — name, set, number and picture — and fills in its price and details after
+     * (fillLater); the other modes, which sort or place by colour, type or price, wait for the details.
+     * Null when the phone can't say (no index yet, a title it can't match for sure, Fast scanning
+     * without a printing read): the scanner asks Scryfall as before.
+     */
+    private suspend fun localLookUp(
+        scan: PendingScan,
+        printing: Pair<String, String>?,
+        setCode: String?,
+        flat: FlatCard?,
+        recognizer: CardRecognizer?
+    ): LocalFind? {
+        val index = cardIndexRepository.recognizer()?.index ?: return null
+        val name = withContext(Dispatchers.Default) { runCatching { index.localNames.match(scan.candidate) }.getOrNull() } ?: return null
+        var entry = printing?.let { (set, number) -> index.printingAt(set, number)?.takeIf { sameCard(it.name, name) } }
+        var bySmallPrint = entry != null
+        var exact = entry != null
+        var seen: CardRecognizer.Recognized? = null
+        if (recognizer != null && flat != null) {
+            seen = withContext(Dispatchers.Default) {
+                runCatching { recognizer.recognize(flat, name, setCode ?: entry?.set, entry?.id) }.getOrNull()
+            }
+            if (seen != null) {
+                capture.flat(scan.captureId, flat.lookBitmap())
+                capture.sight(scan.captureId, name, setCode, entry != null, seen.anywhere, seen.named, seen.inSet, seen.printing)
+                looksLikeAnotherCard(name, seen.named, seen.anywhere)?.let { other ->
+                    _uiState.update { it.copy(status = "Read \"$name\", but it looks like ${other.name} — pick it below if so.") }
+                }
+                if (entry != null && !smallPrintAgrees(seen.printing, seen.named)) {
+                    capture.note(scan.captureId, "small print said ${entry.set} #${entry.number}; overruled by the look")
+                    entry = null
+                    bySmallPrint = false
+                }
+                if (entry == null) {
+                    val pick = choosePrinting(seen.named, if (bySmallPrint || printing == null) seen.inSet else emptyList())
+                        ?: seen.named.firstOrNull()?.let { SightPick(it.entry, certain = false) }
+                    entry = pick?.entry
+                    exact = pick?.certain == true
+                }
+            }
+        }
+        val found = entry ?: return null
+        printingById[found.id]?.let { return LocalFind(it, exact, false, seen, bySmallPrint) }
+        if (plainAdding()) return LocalFind(stubCard(found, name), exact, true, seen, bySmallPrint)
+        val full = runCatching { cardRepository.getCardsByIds(listOf(found.id)).firstOrNull() }.getOrNull() ?: return null
+        printingById[full.id] = full
+        return LocalFind(full, exact, false, seen, bySmallPrint)
+    }
+
+    /** Whether a scanned card simply goes on the Add cards list, where a stand-in can wait for its details. */
+    private fun plainAdding(): Boolean =
+        _labelPlace.value == null && _recipe.value == null && _sort.value == null && _tickList.value == null &&
+            _putAwayTarget.value == null && _check.value == null && waitingFor() == null
+
+    /** A printing from the card index, as a card to show until Scryfall's details arrive: name, set, number and picture. */
+    private fun stubCard(e: com.mtgcompanion.app.data.IndexEntry, name: String): ScryfallCard {
+        val small = scryfallSmallImage(e.id, 0)
+        return ScryfallCard(
+            id = e.id,
+            name = name,
+            set = e.set,
+            collectorNumber = e.number,
+            imageUris = com.mtgcompanion.app.network.scryfall.ScryfallImageUris(small = small, normal = small?.replace("/small/", "/normal/"))
+        )
+    }
+
+    /** Rows shown with a stand-in, waiting for their card's details: row id to printing id. */
+    private val toFill = Channel<Pair<Long, String>>(Channel.UNLIMITED)
+
+    private fun fillLater(rowId: Long, printingId: String) {
+        toFill.trySend(rowId to printingId)
+    }
+
+    /**
+     * Fills in stand-in rows with Scryfall's details, many cards to a request: the scanner never waits
+     * on it. Offline, it tries again until the details come.
+     */
+    private suspend fun fillStandIns() {
+        val waiting = LinkedHashMap<Long, String>()
+        while (true) {
+            if (waiting.isEmpty()) { val (row, id) = toFill.receive(); waiting[row] = id }
+            // A moment for the next few cards to join this request.
+            delay(250)
+            while (true) { val next = toFill.tryReceive().getOrNull() ?: break; waiting[next.first] = next.second }
+            val ids = waiting.values.distinct().filter { printingById[it] == null }
+            val got = if (ids.isEmpty()) emptyList() else runCatching { cardRepository.getCardsByIds(ids.take(75)) }.getOrDefault(emptyList())
+            got.forEach { printingById[it.id] = it }
+            val done = waiting.filterValues { printingById[it] != null }
+            if (done.isNotEmpty()) {
+                setScanned(_uiState.value.scannedCards.map { row ->
+                    val id = done[row.id] ?: return@map row
+                    val full = printingById[id] ?: return@map row
+                    if (row.card.id != id) row else row.copy(card = full, foil = row.foil && full.canBeFoil)
+                })
+                lastAddedCard?.let { last -> printingById[last.id]?.let { full -> if (last.prices == null) lastAddedCard = full } }
+                done.keys.forEach { waiting.remove(it) }
+            }
+            // Rows undone meanwhile need nothing.
+            val live = _uiState.value.scannedCards.map { it.id }.toSet()
+            waiting.keys.retainAll(live)
+            if (waiting.isNotEmpty() && done.isEmpty()) delay(5_000)
+        }
+    }
 
     /** What the index made of the card being looked up, for its version strip; one lookup at a time, so one field. */
     private var lastSeen: CardRecognizer.Recognized? = null

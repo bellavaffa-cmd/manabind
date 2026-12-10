@@ -45,7 +45,7 @@ private fun letters(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
  * the camera reads, so a card answering to it has been read correctly.
  */
 /** Names this many letters or fewer (Fog, Opt, Hex, Bat-) have to be read exactly. */
-private const val SHORT_NAME = 4
+internal const val SHORT_NAME = 4
 
 fun confirmRead(title: String, cardName: String, flavorName: String? = null): Confirmation {
     val names = listOfNotNull(cardName, flavorName)

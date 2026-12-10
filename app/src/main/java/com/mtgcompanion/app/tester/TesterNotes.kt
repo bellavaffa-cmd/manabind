@@ -9,13 +9,19 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "scan-on-phone",
+        "Scanner: cards found on the phone, without waiting for the internet",
+        "The scanner now looks a card's name up on the phone instead of asking Scryfall first, and picks the printing there too. " +
+            "1) Scan › add mode: scan a pile of 15–20 different cards at your normal pace. Each card's row should appear sooner than before, and a pile shouldn't fall behind. The price and set name may appear a moment after the card itself — that's expected. " +
+            "2) Turn on airplane mode and scan a few cards you've scanned before and a few you haven't: they should still be named, with their picture, set and number. Turn the internet back on: their prices fill in by themselves within a few seconds. " +
+            "3) Check the right printing still comes up, and the version strip under the scan (build 56) still works; tap a version while offline and say what happens. " +
+            "4) Sort, Put away and Check modes: they still work as before (they wait for the card's details, as they need its colour and type). " +
+            "5) Cards with odd names — split cards (Fire // Ice), double-faced cards, Universes Beyond cards with another name printed large — should still be found. " +
+            "6) Tell us if a card ever comes in as the wrong card that it didn't before, or if a row stays without a price."
+    ),
+    TesterNote(
         "version-strip",
         "Scanner: pick the right version under every scan",
-        "1) Scan › add mode, with the last-scanned panel on (Settings › Scanner). Scan a card that has several printings (Sol Ring, Lightning Bolt, a basic land). Under the card, a strip of small pictures now appears: the version the scanner chose, outlined in gold, then the others it looks most like. " +
-            "2) If the scanner chose the wrong one, tap the right picture: the row changes to it at once and the panel says Picked. Scan the same card again later: it should now come up as the one you picked. " +
-            "3) When the card looks a lot like another card altogether, that card appears in the strip too, with its name in amber. Tap it if that's the one. " +
-            "4) More, at the end of the strip, opens the full list of printings as the swap button does. " +
-            "5) Try Fast mode too (scanner menu): the strip still appears, a moment later, with the newest printings. " +
-            "6) Tell us if the strip ever shows the wrong card's versions, slows scanning down, or covers the card."
+        "Under each scan in add mode, a strip of the versions it looks most like; tap one to swap. More opens every printing. (From build 56 — check it still works alongside the change above.)"
     )
 )

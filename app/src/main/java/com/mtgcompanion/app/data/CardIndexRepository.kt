@@ -120,6 +120,8 @@ class CardIndexRepository(context: Context) {
         // The first run builds the model's plan and costs ~14 s on a phone; done here, off the
         // scanning path, so no card ever waits for it.
         loaded?.warmUp()
+        // The scanner's on-phone name lookup too (LocalNames.kt), so the first card doesn't build it.
+        loaded?.let { r -> runCatching { r.index.localNames } }
         recognizer?.close()
         recognizer = loaded
         _status.update {
