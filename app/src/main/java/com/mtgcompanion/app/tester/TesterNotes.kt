@@ -9,6 +9,15 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "scan-light",
+        "Scanner: the light comes on by itself in the dark, and it warns about glare",
+        "1) Scan in a dim room with the phone's light off: after about a second of dark, the light should come on by itself and the scanner say so. Cards should then read. " +
+            "2) If the light then glares on a card (foils, sleeves), it should turn itself off again and tell you to tilt the card. Say if it flickers on and off. " +
+            "3) Turn the light on or off yourself from the menu: from then on it should leave it as you set it until you close the scanner. " +
+            "4) Scan under a lamp so glare sits on the card: a line should ask you to tilt it. Say if that line shows when there's no glare (e.g. white-bordered cards). " +
+            "5) Normal, well-lit scanning should be unchanged: no light, no warnings."
+    ),
+    TesterNote(
         "scan-votes-frames",
         "Scanner: quicker on clear names, picks the sharpest frame, and the picture can overrule a misread title",
         "1) Scan › add mode, normal (not Fast) scanning: hold a card still with its name clear. It should go in after a single steady read — noticeably sooner than build 57. " +

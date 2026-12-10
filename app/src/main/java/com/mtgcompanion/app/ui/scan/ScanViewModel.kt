@@ -511,7 +511,7 @@ class ScanViewModel(
      * One card look (see [lookAtCard]): where the card was in the guide, if found, how crisp the
      * picture was, and whether a title read in the last moment (then it isn't too soft to scan).
      */
-    class CardLook(val card: CardSighting?, val sharp: Float, val titleRead: Boolean = false)
+    class CardLook(val card: CardSighting?, val sharp: Float, val titleRead: Boolean = false, val light: com.mtgcompanion.app.data.LightReading? = null)
 
     // When a title last read off a frame, for CardLook.titleRead.
     @Volatile private var titleReadAt = 0L
@@ -534,7 +534,7 @@ class ScanViewModel(
             try {
                 val look = runCatching { cardLook(cut, rotation) }.getOrNull() ?: return@launch
                 val read = SystemClock.elapsedRealtime() - titleReadAt < TITLE_READ_FRESH_MS
-                _cardLooks.tryEmit(CardLook(look.card, look.sharp, read))
+                _cardLooks.tryEmit(CardLook(look.card, look.sharp, read, look.light))
             } finally {
                 looking.set(false)
             }
@@ -552,23 +552,25 @@ class ScanViewModel(
         val samplePx = IntArray(measureW * measureH)
         sample.getPixels(samplePx, 0, measureW, 0, 0, measureW, measureH)
         val sharp = sharpness(samplePx, measureW, measureH)
+        // How it's lit, from the same copy: for the torch and the glare warning (AutoLight).
+        val light = com.mtgcompanion.app.data.lightOf(samplePx)
         // The card's edges, on a small upright grey copy, as FlatCard finds them.
         val sideways = rotation % 180 != 0
         val uprightW = if (sideways) picture.height else picture.width
         val scale = LOOK_SEARCH_W.toFloat() / uprightW
         val small = Bitmap.createScaledBitmap(picture, maxOf(1, (picture.width * scale).toInt()), maxOf(1, (picture.height * scale).toInt()), true)
-        val upright = uprightFrame(small, rotation) ?: return CardLook(null, sharp)
+        val upright = uprightFrame(small, rotation) ?: return CardLook(null, sharp, light = light)
         val px = IntArray(upright.width * upright.height)
         upright.getPixels(px, 0, upright.width, 0, 0, upright.width, upright.height)
         val guide = cut.guide
         val shaped = guide.cardShaped()
         val expected = ScanBox((shaped.left * scale).toInt(), (shaped.top * scale).toInt(), (shaped.right * scale).toInt(), (shaped.bottom * scale).toInt())
-        val quad = findCard(greyOf(px), upright.width, upright.height, expected) ?: return CardLook(null, sharp)
+        val quad = findCard(greyOf(px), upright.width, upright.height, expected) ?: return CardLook(null, sharp, light = light)
         val xs = quad.corners.map { it.x / scale }
         val ys = quad.corners.map { it.y / scale }
         val gw = (guide.right - guide.left).toFloat()
         val gh = (guide.bottom - guide.top).toFloat()
-        if (gw <= 0f || gh <= 0f) return CardLook(null, sharp)
+        if (gw <= 0f || gh <= 0f) return CardLook(null, sharp, light = light)
         val card = CardSighting(
             left = (xs.min() - guide.left) / gw,
             top = (ys.min() - guide.top) / gh,
@@ -576,7 +578,7 @@ class ScanViewModel(
             bottom = (ys.max() - guide.top) / gh,
             fill = cardFit(quad.width / scale, quad.height / scale, (shaped.right - shaped.left).toFloat(), (shaped.bottom - shaped.top).toFloat())
         )
-        return CardLook(card, sharp)
+        return CardLook(card, sharp, light = light)
     }
 
     /**
@@ -589,6 +591,11 @@ class ScanViewModel(
         steadyReads = 0
         lastCandidate = null
         handsFree.moved()
+    }
+
+    /** A word about the light on the card (AutoLight), shown as the status line. */
+    fun lightHint(line: String) {
+        _uiState.update { it.copy(status = line) }
     }
 
     /** The screen says how big the camera preview is; the guide is a share of it (see ScanScreen). */

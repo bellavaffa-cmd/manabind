@@ -319,6 +319,8 @@ fun ScanScreen(
     // Bound once the camera provider resolves, so the torch button has something to control.
     var camera by remember { mutableStateOf<Camera?>(null) }
     var torchOn by remember { mutableStateOf(false) }
+    // The torch on by itself in dim light, off again if it puts glare on the card (AutoLight).
+    val autoLight = remember { com.mtgcompanion.app.data.AutoLight() }
     // A separate still-capture use case from the continuous analysis stream — "identify by art"
     // wants one real, full-quality photo, not a YUV analysis frame.
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
@@ -406,6 +408,29 @@ fun ScanScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.cardLooks.collect { look ->
+            // The light, whether or not auto zoom and focus are on.
+            look.light?.let { light ->
+                val hasTorch = camera?.cameraInfo?.hasFlashUnit() == true
+                when (autoLight.onLook(light, SystemClock.elapsedRealtime(), torchOn, hasTorch)) {
+                    com.mtgcompanion.app.data.AutoLight.Action.TORCH_ON -> {
+                        torchOn = true
+                        camera?.cameraControl?.enableTorch(true)
+                        viewModel.lightHint("Dim here — the light's on. Turn it off from the menu.")
+                        viewModel.holdStill(REFOCUS_SETTLE_MS)
+                    }
+                    com.mtgcompanion.app.data.AutoLight.Action.TORCH_OFF -> {
+                        torchOn = false
+                        camera?.cameraControl?.enableTorch(false)
+                        viewModel.lightHint("The light was glaring on the card — turned it off. Tilt the card a little if it's still hard to read.")
+                        viewModel.holdStill(REFOCUS_SETTLE_MS)
+                    }
+                    com.mtgcompanion.app.data.AutoLight.Action.GLARE_HINT ->
+                        viewModel.lightHint("Glare on the card — tilt it a little away from the light.")
+                    com.mtgcompanion.app.data.AutoLight.Action.DARK_HINT ->
+                        viewModel.lightHint("Too dark to read well — find more light, or turn on the light from the menu.")
+                    com.mtgcompanion.app.data.AutoLight.Action.NONE -> Unit
+                }
+            }
             if (!autoLatest) return@collect
             recentCard = look.card
             val now = SystemClock.elapsedRealtime()
@@ -682,6 +707,7 @@ fun ScanScreen(
                                 leadingIcon = { Icon(if (torchOn) Icons.Filled.FlashOn else Icons.Filled.FlashOff, null, tint = if (torchOn) Gold else TextMuted) },
                                 onClick = {
                                     torchOn = !torchOn
+                                    autoLight.personToggled()
                                     camera?.cameraControl?.enableTorch(torchOn)
                                     menuOpen = false
                                 }
