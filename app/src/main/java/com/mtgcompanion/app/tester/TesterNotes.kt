@@ -9,6 +9,13 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "no-sections",
+        "Locations have no sections any more",
+        "Open a box that had sections (by colour, by type, named ones): its cards should be one list, in its sorting order, with the same cards and counts as before. " +
+            "Change location no longer has Sections by or Sections, and the label's Show on it has no Sections. Put a card away or import a CSV: it should go in with no section. " +
+            "Say if a card count changed, a card vanished from a box, or anything still mentions a section. (Split a full box isn't offered now, since it split on sections.)"
+    ),
+    TesterNote(
         "import-sort-by-rules",
         "Import: CSV cards sorted into your locations by their rules",
         "You need a few locations with rules (Change location › Holds and Sections by). " +

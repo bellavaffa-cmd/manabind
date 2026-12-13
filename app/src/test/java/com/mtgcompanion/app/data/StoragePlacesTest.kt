@@ -352,4 +352,23 @@ class StoragePlacesTest {
         assertNull(out[1].entries[1].places)
         assertEquals(0, placeUnplaced(out, "Lightning Bolt", null, Spot("red"), 1).second)
     }
+
+    @Test
+    fun locationsHaveNoSectionsAndKeepTheirOrderAndCards() {
+        // An old by-colour box (sortRule only), a box with a level and named sections, and copies with sections.
+        val old = place("old", sortRule = SortRule.COLOUR)
+        val ruled = place("ruled", sections = listOf("Instants", "Lands")).copy(sectionsBy = SplitLevel("TYPE"), sortBy = listOf("NAME"))
+        val cols = listOf(pile(listOf(
+            entry("a", 3, 1, places = listOf(at("ruled", 1, section = "Instants"), at("ruled", 1, section = "Lands"), at("old", 1, foil = true, section = "Blue")))
+        ), listOf(old, ruled, shelf)))
+        val out = withNoSections(cols)
+        val places = placesOf(out)
+        assertTrue(places.all { it.sections == null && it.sectionsBy == null && placeRules(it).sectionsBy == null })
+        assertEquals(listOf("NAME"), placeRules(places.first { it.id == "ruled" }).sortBy)
+        // Same spot once the sections go: one line of 2 in "ruled", the foil still in "old".
+        assertEquals(listOf(Triple("ruled", 2, false), Triple("old", 1, true)), out[0].entries[0].places!!.map { Triple(it.placeId, it.qty, it.isFoil) })
+        assertTrue(out[0].entries[0].places!!.all { it.section == null })
+        // Nothing to take out: the same list back.
+        assertSame(out, withNoSections(out))
+    }
 }

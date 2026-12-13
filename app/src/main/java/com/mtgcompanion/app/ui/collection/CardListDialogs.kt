@@ -254,7 +254,7 @@ fun ImportCardsDialog(
                             )
                         }
                         Text(
-                            if (sorting) "Each card goes to the location whose rules fit it, with its section, as if you'd put it away. Cards no location fits wait in No location yet."
+                            if (sorting) "Each card goes to the location whose rules fit it, as if you'd put it away. Cards no location fits wait in No location yet."
                             else "The cards come in with no location yet.",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textMuted

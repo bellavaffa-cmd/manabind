@@ -549,6 +549,43 @@ fun withoutSections(collections: List<Collection>, placeId: String): List<Collec
     return savePlace(cleared, place.copy(sections = null, sectionsBy = null, sortBy = sortBy, sortRule = sortRuleFor(null, sortBy)?.name))
 }
 
+/**
+ * Locations have no sections (the owner took them out, v3.11): [collections] with every location's
+ * named sections and "Sections by" gone — each keeps what it holds and its order inside ("Then sorted
+ * by"), as Remove sections leaves it — and every copy, graded card and loan's card without the section
+ * it had. Done as the library is read (CollectionRepository), so a section another device or an older
+ * app writes is gone again on the next read, and every save writes the library without them.
+ * The same [collections] when there's nothing to take out.
+ */
+fun withNoSections(collections: List<Collection>): List<Collection> {
+    var changed = false
+    val out = collections.map { c ->
+        val entries = if (c.entries.none { e -> e.places.orEmpty().any { it.section != null } }) c.entries
+        else c.entries.map { e ->
+            if (e.places.orEmpty().none { it.section != null }) e
+            else withPlaces(e, e.places.orEmpty().map { it.copy(section = null) })
+        }
+        val places = c.storagePlaces?.let { ps ->
+            if (ps.none { it.sectionsBy != null || it.sections != null || (it.sortBy == null && placeRules(it).sectionsBy != null) }) ps
+            else ps.map { p ->
+                if (p.sectionsBy == null && p.sections == null && (p.sortBy != null || placeRules(p).sectionsBy == null)) p
+                else {
+                    val sortBy = placeRules(p).sortBy
+                    storagePlace(p.copy(sections = null, sectionsBy = null, sortBy = sortBy, sortRule = sortRuleFor(null, sortBy)?.name))
+                }
+            }
+        }
+        val graded = c.graded?.let { gs -> if (gs.none { it.section != null }) gs else gs.map { it.copy(section = null) } }
+        val loans = c.loans?.let { ls ->
+            if (ls.none { l -> l.cards.any { it.section != null } }) ls
+            else ls.map { l -> if (l.cards.none { it.section != null }) l else l.copy(cards = l.cards.map { it.copy(section = null) }) }
+        }
+        if (entries === c.entries && places === c.storagePlaces && graded === c.graded && loans === c.loans) c
+        else { changed = true; c.copy(entries = entries, storagePlaces = places, graded = graded, loans = loans) }
+    }
+    return if (changed) out else collections
+}
+
 data class BinderPage(val page: Int, val slots: List<List<PlacedCard>>)
 
 /** A binder's pages, each with its pockets, up to the last page used; and copies in no pocket. */

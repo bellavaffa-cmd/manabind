@@ -108,8 +108,8 @@ private fun optionsLabel(by: String): String? = when (by) {
 
 /**
  * The rule editor in the place dialog: "Holds" (Everything, Choose… or a saved filter), and — for
- * anything but a binder — "Sections by" and "Then sorted by". [onSections]: the sections a level
- * makes, when it's picked or changed. The warnings below say which places' rules overlap.
+ * anything but a binder — "Then sorted by". Locations have no sections (withNoSections), so [level]
+ * is always null now. The warnings below say which places' rules overlap.
  */
 @Composable
 fun RulesEditor(
@@ -155,28 +155,6 @@ fun RulesEditor(
         }
     }
     if (!isBinder) {
-        PickField(
-            "Sections by",
-            level?.by ?: "",
-            listOf("" to "None") + LEVEL_BYS.map { it to (LEVEL_LABELS[it] ?: it) }
-        ) { by -> onLevel(if (by.isEmpty()) null else splitLevel(SplitLevel(by, lands = if (by == "COLOUR") true else null))) }
-        val l = level
-        if (l != null) {
-            if (l.by == "COLOUR") PillChip("Lands get their own section", l.lands == true, { onLevel(splitLevel(l.copy(lands = if (l.lands == true) null else true))) })
-            optionsLabel(l.by)?.let { label ->
-                var text by remember(l.by) { mutableStateOf(levelOptionsText(l)) }
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it; onLevel(withLevelOptions(l, it)) },
-                    label = { Text(label, color = colors.textMuted) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.accent, unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.textPrimary, unfocusedTextColor = colors.textPrimary, cursorColor = colors.accent
-                    )
-                )
-            }
-        }
         PickField("Then sorted by", sortKey, listOf("" to "Not sorted") + SORT_BY_CHOICES) { onSortKey(it) }
     }
     overlaps.forEach { line ->

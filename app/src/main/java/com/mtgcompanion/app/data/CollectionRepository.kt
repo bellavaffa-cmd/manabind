@@ -325,7 +325,8 @@ class CollectionRepository(private val context: Context) {
     private fun storeOf(json: String?): CollectionStore? {
         if (json == null) return null
         parsed?.let { (was, store) -> if (was === json || was == json) return store }
-        val store = runCatching { adapter.fromJson(json) }.getOrNull()
+        // Locations have no sections: whatever's stored, the app sees (and next saves) none (withNoSections).
+        val store = runCatching { adapter.fromJson(json) }.getOrNull()?.let { it.copy(collections = withNoSections(it.collections)) }
         parsed = json to store
         return store
     }

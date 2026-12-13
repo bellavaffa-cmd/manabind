@@ -232,7 +232,6 @@ fun PlaceScreen(
     var editing by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    var unsectioning by remember { mutableStateOf(false) }
     // Import a list into the place (ImportIntoPlace.kt): the dialog open, and how far it's got.
     var importing by remember { mutableStateOf(false) }
     var importProgress by remember { mutableStateOf<ImportProgress>(ImportProgress.Idle) }
@@ -284,11 +283,6 @@ fun PlaceScreen(
                                 leadingIcon = { Icon(Icons.Filled.Inventory2, null, tint = colors.textMuted) },
                                 onClick = { menu = false; sizing = true }
                             )
-                            if (hasSections(place, cards)) DropdownMenuItem(
-                                text = { Text("Remove sections", color = colors.textPrimary) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ViewList, null, tint = colors.textMuted) },
-                                onClick = { menu = false; unsectioning = true }
-                            )
                             DropdownMenuItem(
                                 text = { Text("Import a list or CSV", color = colors.textPrimary) },
                                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, tint = colors.textMuted) },
@@ -333,7 +327,6 @@ fun PlaceScreen(
         }
         val third = when {
             binder != null -> binder.first.size to if (binder.first.size == 1) "page" else "pages"
-            place.placeKind == PlaceKind.BOX || place.sections.orEmpty().isNotEmpty() -> allSections.count { it.name != null } to "sections"
             else -> inside.size to if (inside.size == 1) "location inside" else "locations inside"
         }
         // Opened at a section (a card row's chip): scrolled down to it once the list is laid out.
@@ -432,7 +425,7 @@ fun PlaceScreen(
             if (binder == null) rulesLine(place).takeIf { it.isNotEmpty() }?.let { line ->
                 item {
                     Text(
-                        "$line. New cards get a section and a spot by these rules.",
+                        "$line. New cards get a spot by these rules.",
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.textMuted
                     )
@@ -754,27 +747,6 @@ fun PlaceScreen(
                 }
             },
             onDismiss = { importing = false; importProgress = ImportProgress.Idle }
-        )
-    }
-
-    if (place != null && unsectioning) {
-        val here = cards.sumOf { it.line.qty }
-        AlertDialog(
-            onDismissRequest = { unsectioning = false },
-            containerColor = colors.surface,
-            title = { Text("Remove sections from “${place.name}”?", color = colors.accentLight) },
-            text = {
-                Text(
-                    (if (here > 0) "Its $here ${if (here == 1) "copy stays" else "copies stay"} here as one list" else "It becomes one list") +
-                        ", and new cards go in without a section. You can add sections again under Change location. Here and on your other devices.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textMuted
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { unsectioning = false; open = emptySet(); onChange { withoutSections(it, place.id) } }) { Text("Remove sections", color = colors.accent) }
-            },
-            dismissButton = { TextButton(onClick = { unsectioning = false }) { Text("Cancel", color = colors.textMuted) } }
         )
     }
 

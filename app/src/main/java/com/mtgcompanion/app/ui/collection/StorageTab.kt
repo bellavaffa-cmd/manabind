@@ -683,20 +683,6 @@ fun PlaceDialog(
                     holdsLine = holds?.let { (b, a) -> "Holds " + holdsSummary(b, a, binderName, placeName) } ?: "Everything",
                     onChooseHolds = { choosingHolds = true }
                 )
-                if (!isBinder && (level != null || kind == PlaceKind.BOX || sections.isNotBlank())) {
-                    OutlinedTextField(
-                        value = sections,
-                        onValueChange = { sections = it },
-                        label = { Text("Sections", color = colors.textMuted) },
-                        placeholder = { Text("White, Blue, Black…", color = colors.textDim) },
-                        colors = fieldColors
-                    )
-                    Text(
-                        "In order, with commas between. Cards put away go in the section the rule gives them; rename them as you like.",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.textMuted
-                    )
-                }
             }
         },
         confirmButton = {
@@ -750,7 +736,7 @@ private fun SortByRulesDialog(
                     preview.placedCopies == 0 && cards.isNullOrEmpty() -> Text("Couldn't look your cards up. Check you're online and try again.", style = MaterialTheme.typography.bodySmall, color = colors.error)
                     preview.placedCopies == 0 -> Text("None of your cards with no location fit a location's rules. Give a location a rule under Change location.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
                     else -> {
-                        Text("Each card goes to the location whose rules fit it, with its section, as if you'd put it away. Nothing that has a location moves.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                        Text("Each card goes to the location whose rules fit it, as if you'd put it away. Nothing that has a location moves.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
                         FiledLines(preview, places)
                     }
                 }

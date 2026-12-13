@@ -159,10 +159,9 @@ fun PlaceLabelScreen(
                     Text("SHOW ON IT", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = colors.textMuted, modifier = Modifier.padding(top = 6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillChip("Where it lives", show.where, { show = show.copy(where = !show.where) })
-                        PillChip("Sections", show.sections, { show = show.copy(sections = !show.sections) })
+                        PillChip("Sorting rule", show.rule, { show = show.copy(rule = !show.rule) })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PillChip("Sorting rule", show.rule, { show = show.copy(rule = !show.rule) })
                         PillChip("Card count", show.count, { show = show.copy(count = !show.count) })
                     }
                     Text(
