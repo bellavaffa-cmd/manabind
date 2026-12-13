@@ -118,7 +118,7 @@ fun StorageSetupScreen(
                     }
                     2 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LoanButton("Back", primary = false, modifier = Modifier.weight(1f)) { step = 1 }
-                        LoanButton("Make ${drafts.size} ${if (drafts.size == 1) "place" else "places"}", primary = true, modifier = Modifier.weight(2f)) {
+                        LoanButton("Make ${drafts.size} ${if (drafts.size == 1) "location" else "locations"}", primary = true, modifier = Modifier.weight(2f)) {
                             val newPlaces = setupPlaces(counts, drafts, names.toMap(), System.currentTimeMillis()) { UUID.randomUUID().toString() }
                             onChange { applySetup(it, newPlaces) }
                             newPlaces.forEach { _ -> Usage.action(UsageAction.PLACE_CREATED) }
@@ -143,7 +143,7 @@ fun StorageSetupScreen(
                 1 -> {
                     item {
                         Text("What do you keep your cards in?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = colors.textPrimary)
-                        Text("Rough numbers are fine. You can add, rename and move places later.", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+                        Text("Rough numbers are fine. You can add, rename and move locations later.", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
                     }
                     item {
                         CountRow(placeIcon(PlaceKind.BINDER), "Binders", "${counts.pockets} per page", counts.binders,
@@ -192,7 +192,7 @@ fun StorageSetupScreen(
                     item {
                         Text("Labels, then put cards away", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = colors.textPrimary)
                         Text(
-                            "Print a label for each place and stick it on. Then put cards away one box at a time: scan each card as it goes in.",
+                            "Print a label for each location and stick it on. Then put cards away one box at a time: scan each card as it goes in.",
                             style = MaterialTheme.typography.bodyMedium, color = colors.textMuted, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
                         )
                     }
@@ -202,7 +202,7 @@ fun StorageSetupScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface).padding(14.dp)
                         ) {
-                            Text("${placedPercent(summary)}% of copies have a place", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                            Text("${placedPercent(summary)}% of copies have a location", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
                             Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.surface2)) {
                                 Box(Modifier.fillMaxWidth(share).height(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.accent))
                             }

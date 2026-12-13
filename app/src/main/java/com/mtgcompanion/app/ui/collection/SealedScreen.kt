@@ -209,7 +209,7 @@ fun SealedScreen(
                 ) {
                     Text("Opening one?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = colors.textPrimary)
                     Text(
-                        "\"Open\" takes it off the sealed list and starts a pile to sort, so every card lands in the right place. A precon becomes a deck with its list filled in.",
+                        "\"Open\" takes it off the sealed list and starts a pile to sort, so every card lands in the right location. A precon becomes a deck with its list filled in.",
                         style = MaterialTheme.typography.bodyMedium, color = colors.textMuted
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -404,7 +404,7 @@ private fun SealedDialog(
                     Text("$count", fontWeight = FontWeight.Bold, color = colors.textPrimary)
                     IconButton(onClick = { count += 1 }) { Icon(Icons.Filled.Add, contentDescription = "One more", tint = colors.textPrimary) }
                 }
-                PickField("Where", placeId, listOf("" to "No place yet") + placeTree(places).map { it.place.id to ("  ".repeat(it.depth) + it.place.name) }) { placeId = it }
+                PickField("Where", placeId, listOf("" to "No location yet") + placeTree(places).map { it.place.id to ("  ".repeat(it.depth) + it.place.name) }) { placeId = it }
                 OutlinedTextField(
                     value = paid, onValueChange = { v -> paid = v.filter { it.isDigit() || it == '.' || it == ',' }.take(10) },
                     label = { Text("Paid, each ($code)", color = colors.textMuted) }, placeholder = { Text("What one cost", color = colors.textDim) },

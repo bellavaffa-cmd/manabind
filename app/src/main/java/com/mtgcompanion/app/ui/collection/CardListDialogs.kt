@@ -187,7 +187,7 @@ fun ImportCardsDialog(
                 )
                 if (intoPlace != null) {
                     Text(
-                        "Every card goes into $intoPlace, as if you'd scanned it there: copies you own with no place are given it, copies elsewhere move here, and cards you don't own yet are added.",
+                        "Every card goes into $intoPlace, as if you'd scanned it there: copies you own with no location are given it, copies elsewhere move here, and cards you don't own yet are added.",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textDim
                     )
@@ -371,14 +371,14 @@ private fun ImportPlacesSection(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surface2).padding(10.dp)
     ) {
         Text("Import with locations", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.textPrimary)
-        Text("We found a column that looks like where cards are kept. Match each value to a place.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+        Text("We found a column that looks like where cards are kept. Match each value to a location.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
         counts.forEach { c -> key(c.key) {
             var open by remember { mutableStateOf(false) }
             val target = targets[c.key] ?: PlaceTarget.None
             val label = when (target) {
-                is PlaceTarget.Existing -> "→ " + (places.firstOrNull { it.id == target.placeId }?.name ?: "a place")
-                PlaceTarget.New -> "Make a new place"
-                PlaceTarget.None -> "No place yet"
+                is PlaceTarget.Existing -> "→ " + (places.firstOrNull { it.id == target.placeId }?.name ?: "a location")
+                PlaceTarget.New -> "Make a new location"
+                PlaceTarget.None -> "No location yet"
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
@@ -412,9 +412,9 @@ private fun ImportPlacesSection(
                         Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(18.dp))
                     }
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
-                        DropdownMenuItem(text = { Text("No place yet", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.None); open = false })
+                        DropdownMenuItem(text = { Text("No location yet", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.None); open = false })
                         if (c.value.isNotEmpty()) {
-                            DropdownMenuItem(text = { Text("Make a new place", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.New); open = false })
+                            DropdownMenuItem(text = { Text("Make a new location", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.New); open = false })
                         }
                         placeTree(places).forEach { n ->
                             DropdownMenuItem(
@@ -427,7 +427,7 @@ private fun ImportPlacesSection(
             }
         } }
         Text(
-            "Works with Manabind exports and other apps' CSV files that have a binder, box or location column. Exports now include places too.",
+            "Works with Manabind exports and other apps' CSV files that have a binder, box or location column. Exports now include locations too.",
             style = MaterialTheme.typography.labelSmall,
             color = colors.textDim
         )

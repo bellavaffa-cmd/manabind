@@ -71,7 +71,7 @@ fun CopyHistoryScreen(cardName: String, onBack: () -> Unit) {
             if (moves.isEmpty()) Text("No moves yet. Putting it away, moving it, lending it — each shows here.", color = colors.textMuted)
             else MoveList(moves, named = false)
             Text(
-                "Kept on this phone for a year. Also on each place’s page: “Recent moves”.",
+                "Kept on this phone for a year. Also on each location’s page: “Recent moves”.",
                 style = MaterialTheme.typography.bodySmall, color = colors.textMuted,
                 modifier = Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surface).padding(12.dp)
             )

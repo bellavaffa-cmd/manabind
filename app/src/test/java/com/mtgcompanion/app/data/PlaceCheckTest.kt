@@ -64,7 +64,7 @@ class PlaceCheckTest {
         assertEquals(
             listOf(
                 // The scans sure of their printing count first: the third Bolt scanned is the one that's over.
-                "belongs here", "one more than listed here", "belongs here", "should be in Blue", "listed in Krenko deck", "no place yet",
+                "belongs here", "one more than listed here", "belongs here", "should be in Blue", "listed in Krenko deck", "no location yet",
                 "listed in Trade binder", "not in your collection", "belongs here", "another printing is listed here"
             ),
             r.lines.map { it.label }

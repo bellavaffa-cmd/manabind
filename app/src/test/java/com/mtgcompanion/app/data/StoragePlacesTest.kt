@@ -124,7 +124,7 @@ class StoragePlacesTest {
                 listOf("PLACE", "Red box › Red", "Shelf, study · around “L”", "2"),
                 listOf("PLACE", "Trade binder", "Shelf, study · Page 3, slot 5 · foil", "1"),
                 listOf("DECK", "Deck: Krenko goblins", "In its deck box", "1"),
-                listOf("NONE", "No place yet", "In Rares", "1")
+                listOf("NONE", "No location yet", "In Rares", "1")
             ),
             lines.map { listOf(it.kind.name, it.title, it.detail, it.qty.toString()) }
         )

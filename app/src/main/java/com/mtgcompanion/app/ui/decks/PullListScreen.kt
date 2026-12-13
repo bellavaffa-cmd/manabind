@@ -250,7 +250,7 @@ fun PullListScreen(
                     Row(Modifier.fillMaxWidth()) {
                         Text("$pulled of ${list.total} pulled", fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.weight(1f))
                         Text(
-                            "${list.places} ${if (list.places == 1) "place" else "places"}" + if (toBuy > 0) " · $toBuy to buy" else "",
+                            "${list.places} ${if (list.places == 1) "location" else "locations"}" + if (toBuy > 0) " · $toBuy to buy" else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textMuted
                         )
@@ -265,7 +265,7 @@ fun PullListScreen(
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PillChip("By place", byPlace, { byPlace = true })
+                    PillChip("By location", byPlace, { byPlace = true })
                     PillChip("A–Z", !byPlace, { byPlace = false })
                     PillChip("Hide pulled", hidePulled, { hidePulled = !hidePulled })
                 }
@@ -276,7 +276,7 @@ fun PullListScreen(
                     modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(colors.accent).clickable { filter = null }.padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text("Only ${filterPlace.name}", color = colors.onAccent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                    Icon(Icons.Filled.Close, contentDescription = "Show every place", tint = colors.onAccent, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+                    Icon(Icons.Filled.Close, contentDescription = "Show every location", tint = colors.onAccent, modifier = Modifier.padding(start = 4.dp).size(16.dp))
                 }
             }
             if (!byPlace && filterPlace == null) {
@@ -391,7 +391,7 @@ fun PullListScreen(
                 title = { Text("Move pulled into deck box?", color = colors.accentLight) },
                 text = {
                     Text(
-                        "The ${if (pulled == 1) "card leaves its" else "cards leave their"} places and ${if (pulled == 1) "counts" else "count"} as in ${deck.name}." +
+                        "The ${if (pulled == 1) "card leaves its" else "cards leave their"} locations and ${if (pulled == 1) "counts" else "count"} as in ${deck.name}." +
                             if (!deck.holdsCards) " ${deck.name} becomes a physical deck; the cards not pulled yet count as its proxies." else "",
                         color = colors.textMuted
                     )
@@ -408,7 +408,7 @@ fun PullListScreen(
                                 val from = when (val src = r.source) {
                                     is com.mtgcompanion.app.data.PullSource.Place -> com.mtgcompanion.app.data.MoveSpot(
                                         src.line.placeId,
-                                        listOfNotNull(places.firstOrNull { it.id == src.line.placeId }?.name ?: "a place", src.line.section).joinToString(" › ")
+                                        listOfNotNull(places.firstOrNull { it.id == src.line.placeId }?.name ?: "a location", src.line.section).joinToString(" › ")
                                     )
                                     is com.mtgcompanion.app.data.PullSource.InDeck -> com.mtgcompanion.app.data.MoveSpot("", "${decks.firstOrNull { it.id == src.deckId }?.name ?: "another"} deck")
                                     is com.mtgcompanion.app.data.PullSource.Loose -> null

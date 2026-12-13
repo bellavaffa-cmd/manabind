@@ -679,7 +679,7 @@ fun whereItIs(collections: List<Collection>, decks: List<Deck>, name: String): P
         lines += WhereLine(WhereKind.LENT, "Lent to ${mine[0].loan.to}", "From $from", mine.sumOf { it.qty }, loanId = id)
     }
     if (tagged > 0) lines += WhereLine(WhereKind.LENT, "Lent out", lentWords.replaceFirstChar { it.uppercase() }, tagged)
-    if (none > 0) lines += WhereLine(WhereKind.NONE, "No place yet", "In ${noneIn.joinToString(", ")}", none)
+    if (none > 0) lines += WhereLine(WhereKind.NONE, "No location yet", "In ${noneIn.joinToString(", ")}", none)
     return lines to lines.sumOf { it.qty }
 }
 
@@ -888,7 +888,7 @@ fun putAway(collections: List<Collection>, cardId: String, cardName: String, to:
         return PutAwayOutcome(
             mapEntry(collections, c.id, e.scryfallId) { entry },
             PutAwayResult.PLACED,
-            if (c.isUnsorted) "moved from No binder" else "given a place",
+            if (c.isUnsorted) "moved from No binder" else "given a location",
             PutAwayStep(c.id, e.scryfallId, null, copyPlace(to, 1, f), added = false)
         )
     }
@@ -899,7 +899,7 @@ fun putAway(collections: List<Collection>, cardId: String, cardName: String, to:
         return PutAwayOutcome(
             mapEntry(collections, c.id, e.scryfallId) { entry },
             PutAwayResult.MOVED,
-            "moved from ${places.firstOrNull { it.id == line.placeId }?.name ?: "another place"}",
+            "moved from ${places.firstOrNull { it.id == line.placeId }?.name ?: "another location"}",
             PutAwayStep(c.id, e.scryfallId, copyPlace(line.spot, 1, f), copyPlace(to, 1, f), added = false)
         )
     }

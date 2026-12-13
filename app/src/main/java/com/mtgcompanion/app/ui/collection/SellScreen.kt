@@ -347,7 +347,7 @@ private fun SellPullList(collections: List<Collection>, ticked: Set<String>, mod
         item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surface).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 Text("$pulled of ${list.total} pulled", fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.weight(1f))
-                Text("${list.places} ${if (list.places == 1) "place" else "places"}", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                Text("${list.places} ${if (list.places == 1) "location" else "locations"}", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
             }
         }
         if (rows.isEmpty()) item { Text("Nothing to pull: no cards are marked to sell.", color = colors.textMuted) }

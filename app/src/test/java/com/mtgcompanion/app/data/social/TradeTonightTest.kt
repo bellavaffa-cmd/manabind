@@ -31,7 +31,7 @@ class TradeTonightTest {
         assertEquals("Trade binder · Page 2, slot 5", whereTonight("Brainstorm", here, places))
         assertEquals("Trade binder · Page 4, slot 1", whereTonight("cyclonic rift", here, places))
         assertEquals("Red box", whereTonight("Impulse", here, places))
-        assertEquals("No place yet", whereTonight("Opt", here, places))
+        assertEquals("No location yet", whereTonight("Opt", here, places))
         assertEquals("Red box › Blue", whereTonight("Brainstorm", listOf(here[0]), places))
     }
 

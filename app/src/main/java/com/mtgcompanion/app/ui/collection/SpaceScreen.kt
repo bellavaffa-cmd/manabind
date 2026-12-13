@@ -147,7 +147,7 @@ fun SpaceScreen(
         ) {
             if (sized.isEmpty()) item {
                 Text(
-                    "No place has a size yet. Give a box the cards it holds, or a binder its pages, and see how full each is.",
+                    "No location has a size yet. Give a box the cards it holds, or a binder its pages, and see how full each is.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted
                 )

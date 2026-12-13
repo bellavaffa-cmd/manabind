@@ -156,7 +156,7 @@ fun PutBackScreen(
                         Text("$put of ${list.total} put back", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
                     }
                     SegmentedTabs(
-                        labels = listOf("Where they came from", "Best place by rule"),
+                        labels = listOf("Where they came from", "Best location by rule"),
                         selected = if (mode == PutBackMode.ORIGIN) 0 else 1,
                         onSelect = { i ->
                             mode = if (i == 0) PutBackMode.ORIGIN else PutBackMode.RULE
@@ -190,7 +190,7 @@ fun PutBackScreen(
                 title = { Text("Take ${deck.name} apart?", color = colors.accentLight) },
                 text = {
                     Text(
-                        "Its ${list.total} ${if (list.total == 1) "card goes" else "cards go"} back into your collection at the places on this list" +
+                        "Its ${list.total} ${if (list.total == 1) "card goes" else "cards go"} back into your collection at the locations on this list" +
                             (if (put < list.total) ", ticked or not" else "") + ". The list stays, as a virtual deck, so you can build it again.",
                         color = colors.textMuted
                     )
@@ -225,8 +225,8 @@ fun PutBackScreen(
                 title = { Text("Taken apart", color = colors.accentLight) },
                 text = {
                     Text(
-                        (if (r.placed > 0) "${r.placed} ${if (r.placed == 1) "card is" else "cards are"} back in their places. " else "") +
-                            (if (r.unplaced > 0) "${r.unplaced} ${if (r.unplaced == 1) "is" else "are"} in No binder with no place yet. " else "") +
+                        (if (r.placed > 0) "${r.placed} ${if (r.placed == 1) "card is" else "cards are"} back in their locations. " else "") +
+                            (if (r.unplaced > 0) "${r.unplaced} ${if (r.unplaced == 1) "is" else "are"} in No binder with no location yet. " else "") +
                             "${deck.name} is a virtual deck now.",
                         color = colors.textMuted
                     )

@@ -119,7 +119,7 @@ fun buildFindIndex(collections: List<Collection>, decks: List<Deck>): FindIndex 
             val (plain, foil) = lentOf(byEntry, c.id, e)
             val left = copies - here - plain - foil
             if (left > 0) {
-                chip(e.name, e.imageUrl, if (lentTag(e) != null) FindChip(FindChipKind.LENT, "Lent out", left) else FindChip(FindChipKind.NONE, "No place", left))
+                chip(e.name, e.imageUrl, if (lentTag(e) != null) FindChip(FindChipKind.LENT, "Lent out", left) else FindChip(FindChipKind.NONE, "No location", left))
             }
             chip(e.name, e.imageUrl, FindChip(FindChipKind.TRADE, "For trade", forTradeOf(e)))
             chip(e.name, e.imageUrl, FindChip(FindChipKind.SELL, "To sell", forSaleOf(e)))
@@ -161,7 +161,7 @@ fun buildFindIndex(collections: List<Collection>, decks: List<Deck>): FindIndex 
         val inside = placeAndInside(places, p.id)
         val copies = inside.sumOf { summary.own[it] ?: 0 }
         val path = parentsOf(places, p.id).joinToString(" › ") { it.name }
-        val line = if (inside.size > 1) "${inside.size - 1} ${if (inside.size == 2) "place" else "places"} inside"
+        val line = if (inside.size > 1) "${inside.size - 1} ${if (inside.size == 2) "location" else "locations"} inside"
         else "${p.placeKind.label} · ${count(copies)} ${if (copies == 1) "copy" else "copies"}"
         FindPlaceRow(FindName(p.name), FoundPlace(p.id, p.name, if (path.isNotEmpty()) "$line · in $path" else line))
     }

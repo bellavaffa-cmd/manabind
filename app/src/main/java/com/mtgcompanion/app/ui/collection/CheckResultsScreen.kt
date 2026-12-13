@@ -116,11 +116,11 @@ fun CheckResultsScreen(
     ) { padding ->
         if (place == null || session == null) {
             Box(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
-                Text(if (place != null) "No check going on here. Start one from the place's page." else "This place isn't here any more.", color = colors.textMuted)
+                Text(if (place != null) "No check going on here. Start one from the location's page." else "This location isn't here any more.", color = colors.textMuted)
             }
             return@Scaffold
         }
-        val what = when (place.placeKind) { PlaceKind.BINDER -> "binder"; PlaceKind.BOX -> "box"; else -> "place" }
+        val what = when (place.placeKind) { PlaceKind.BINDER -> "binder"; PlaceKind.BOX -> "box"; else -> "location" }
         val inDecks = result.extra.filter { it.kind == CheckKind.DECK }
         fun record(takeFromDecks: Boolean) {
             val out = recordHere(collections, decks, scope, result.extra, takeFromDecks)
@@ -164,10 +164,10 @@ fun CheckResultsScreen(
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            CheckButton("Mark No place yet", Modifier.weight(1f)) {
+                            CheckButton("Mark No location yet", Modifier.weight(1f)) {
                                 val count = result.missingCount
                                 onChange { markNoPlace(it, result.missing) }
-                                note = "$count marked No place yet."
+                                note = "$count marked No location yet."
                             }
                             CheckButton("Remove from collection", Modifier.weight(1f)) { removing = true }
                         }

@@ -70,7 +70,7 @@ class SellingTest {
         val rows = sellRows(cols)
         assertEquals(listOf("Fact or Fiction ×3", "Opt ×3", "Ragavan, Nimble Pilferer", "The One Ring"), rows.map { sellRowTitle(it) })
         assertEquals(
-            listOf("Trade binder · p4 s6", "Red box › Blue · Rares binder · p1 s1 · No place yet", "Rares binder · p6 s3 · LP", "Rares binder · p2 s1 · NM"),
+            listOf("Trade binder · p4 s6", "Red box › Blue · Rares binder · p1 s1 · No location yet", "Rares binder · p6 s3 · LP", "Rares binder · p2 s1 · NM"),
             rows.map { it.where }
         )
         val opt = rows[1]
@@ -148,7 +148,7 @@ class SellingTest {
     @Test
     fun thePullListWalksRoundThePlaces() {
         val list = sellPullList(cols)
-        assertEquals(listOf("Rares binder", "Trade binder", "Red box › Blue", "No place yet"), list.groups.map { it.title })
+        assertEquals(listOf("Rares binder", "Trade binder", "Red box › Blue", "No location yet"), list.groups.map { it.title })
         assertEquals(listOf("Opt", "The One Ring", "Ragavan, Nimble Pilferer"), list.groups[0].rows.map { it.name })
         assertEquals("Page 1, slot 1 · foil", list.groups[0].rows[0].hint)
         assertEquals(listOf(3), list.groups[1].rows.map { it.qty })

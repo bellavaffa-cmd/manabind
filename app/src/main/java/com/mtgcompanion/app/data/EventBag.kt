@@ -106,7 +106,7 @@ fun wantedWhereLine(cards: List<PlacedCard>, collections: List<Collection>): Str
         if (page != null && page > 0) pages += page
     }
     return byPlace.entries.joinToString(", ") { (id, pages) ->
-        val name = places.firstOrNull { it.id == id }?.name ?: "A place"
+        val name = places.firstOrNull { it.id == id }?.name ?: "A location"
         if (pages.isNotEmpty()) "$name ${pages.sorted().joinToString(", ") { "p$it" }}" else name
     }
 }

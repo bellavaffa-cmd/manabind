@@ -103,7 +103,7 @@ fun putAwayMove(at: Long, card: MoveCard, qty: Int, to: MoveSpot, from: MoveSpot
     CopyMove(
         at, MoveKind.PUT_AWAY.name, card.name, card.scryfallId, qty,
         title = "Put away in ${to.name}${times(qty)}",
-        detail = listOf("from ${from?.name ?: "no place"}", how ?: "").filter { it.isNotEmpty() }.joinToString(", "),
+        detail = listOf("from ${from?.name ?: "no location"}", how ?: "").filter { it.isNotEmpty() }.joinToString(", "),
         places = listOfNotNull(to.id, from?.id)
     )
 )
@@ -112,8 +112,8 @@ fun putAwayMove(at: Long, card: MoveCard, qty: Int, to: MoveSpot, from: MoveSpot
 fun movedMove(at: Long, card: MoveCard, qty: Int, from: MoveSpot?, to: MoveSpot?): CopyMove = tidyMove(
     CopyMove(
         at, MoveKind.MOVED.name, card.name, card.scryfallId, qty,
-        title = if (to != null) "Moved to ${to.name}${times(qty)}" else "Taken off its place${times(qty)}",
-        detail = if (from != null) "from ${from.name}" else "from no place",
+        title = if (to != null) "Moved to ${to.name}${times(qty)}" else "Taken off its location${times(qty)}",
+        detail = if (from != null) "from ${from.name}" else "from no location",
         places = listOfNotNull(from?.id, to?.id)
     )
 )
@@ -123,7 +123,7 @@ fun pulledMove(at: Long, card: MoveCard, qty: Int, deck: String, from: MoveSpot?
     CopyMove(
         at, MoveKind.PULLED.name, card.name, card.scryfallId, qty,
         title = "Pulled into $deck deck${times(qty)}",
-        detail = if (from != null) "from ${from.name}" else "from no place",
+        detail = if (from != null) "from ${from.name}" else "from no location",
         places = listOfNotNull(from?.id)
     )
 )

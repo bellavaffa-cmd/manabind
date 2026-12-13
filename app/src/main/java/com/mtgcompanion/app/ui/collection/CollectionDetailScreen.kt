@@ -594,7 +594,7 @@ fun CollectionDetailScreen(
     puttingAway?.let { entry ->
         val (plain, foil) = com.mtgcompanion.app.data.unplacedCopies(entry)
         val here = collection?.id
-        PlacePickerDialog("Give ${entry.name} a place", storagePlaces, onDismiss = { puttingAway = null }) { placeId ->
+        PlacePickerDialog("Give ${entry.name} a location", storagePlaces, onDismiss = { puttingAway = null }) { placeId ->
             puttingAway = null
             storagePlaces.firstOrNull { it.id == placeId }?.let { place ->
                 com.mtgcompanion.app.data.CopyHistoryStore.record(listOf(com.mtgcompanion.app.data.putAwayMove(

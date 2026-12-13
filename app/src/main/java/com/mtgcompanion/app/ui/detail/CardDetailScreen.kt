@@ -450,7 +450,7 @@ fun CardDetailScreen(
             onDismissRequest = { askPhotos = null },
             containerColor = Surface,
             title = { Text("Photograph your copy?", color = Gold) },
-            text = { Text("$name is worth more than your photo setting. Photos of the front and back stay on this device and go in the Value by place report.", color = TextMuted) },
+            text = { Text("$name is worth more than your photo setting. Photos of the front and back stay on this device and go in the Value by location report.", color = TextMuted) },
             confirmButton = { TextButton(onClick = { askPhotos = null; onPhotos(name) }) { Text("Take photos", color = Gold) } },
             dismissButton = { TextButton(onClick = { askPhotos = null }) { Text("Not now", color = TextMuted) } }
         )

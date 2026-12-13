@@ -117,7 +117,7 @@ fun ValueByPlaceScreen(collections: List<Collection>, decks: List<Deck>, onBack:
         containerColor = colors.bg,
         topBar = {
             TopAppBar(
-                title = { Text("Value by place", style = MaterialTheme.typography.titleLarge, modifier = Modifier.a11yHeading()) },
+                title = { Text("Value by location", style = MaterialTheme.typography.titleLarge, modifier = Modifier.a11yHeading()) },
                 navigationIcon = { BackButton(onClick = onBack) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.bg)
             )

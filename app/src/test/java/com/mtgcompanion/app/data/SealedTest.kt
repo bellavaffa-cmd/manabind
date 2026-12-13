@@ -44,7 +44,7 @@ class SealedTest {
     fun `a product's line - count, place and price paid, each when there are more than one`() {
         val cols = listOf(pile(listOf(box(), precon())))
         assertEquals("×2 · Cupboard, hall · paid $210 each", sealedLine(box(), cols, usd))
-        assertEquals("×1 · No place yet · paid $45", sealedLine(precon(), cols, usd))
+        assertEquals("×1 · No location yet · paid $45", sealedLine(precon(), cols, usd))
     }
 
     @Test

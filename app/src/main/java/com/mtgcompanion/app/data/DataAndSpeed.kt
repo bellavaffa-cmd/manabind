@@ -69,4 +69,4 @@ fun lastSyncedLabel(signedIn: Boolean, lastSyncedAt: Long, now: Long): String = 
 /** Opening All cards counts as quick under this: the time shows green. */
 const val QUICK_OPEN_MS = 1000L
 
-const val BACKUP_NOTE = "Everything, including places, loans, history and photos, in one file you keep."
+const val BACKUP_NOTE = "Everything, including locations, loans, history and photos, in one file you keep."

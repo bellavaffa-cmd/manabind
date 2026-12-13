@@ -208,7 +208,7 @@ fun CopyPhotoScreen(
             }
             message?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.warning) }
             Text(
-                "Photos stay on this device: they aren't synced or uploaded. They go in the Value by place PDF report, for insurance. " +
+                "Photos stay on this device: they aren't synced or uploaded. They go in the Value by location PDF report, for insurance. " +
                     "For cards worth over a set amount, the app can ask for photos when you add them.",
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.textMuted

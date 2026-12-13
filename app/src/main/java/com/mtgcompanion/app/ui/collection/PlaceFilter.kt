@@ -27,7 +27,7 @@ import java.util.Locale
  */
 
 /** The quick filter for copies their place's rules say don't belong there. */
-const val MISFITS_CHIP = "Doesn't fit its place"
+const val MISFITS_CHIP = "Doesn't fit its location"
 
 /** A place's (or the Storage tab's) search and filters: the Cards tab's, kept together. */
 data class CardsFilter(

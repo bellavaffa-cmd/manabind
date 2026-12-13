@@ -78,7 +78,7 @@ fun sellRows(collections: List<Collection>): List<SellRow> {
         val going = splitPlaces(e, plain, foil).second.filter { it.placeId in places }
         val loose = plain + foil - going.sumOf { it.qty }
         val spots = going.map { spotShort(places.getValue(it.placeId), it) }.distinct().toMutableList()
-        if (loose > 0) spots += "No place yet"
+        if (loose > 0) spots += "No location yet"
         val where = (spots + listOfNotNull(e.condition)).joinToString(" · ")
         out += SellRow("${c.id}|${e.scryfallId}", c.id, e.scryfallId, e.name, plain, foil, going, loose, e.condition, where, e.language)
     }

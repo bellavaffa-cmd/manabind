@@ -78,7 +78,7 @@ class CollectionLayoutTest {
     fun `a printing's chips - places, decks, loans, no place`() {
         val opt = index.getValue("opt")
         assertEquals(
-            listOf("Blue box › Instants ×2", "Trade binder ×1", "Talrand deck ×1", "Lent to Sam ×1", "No place yet · Put away"),
+            listOf("Blue box › Instants ×2", "Trade binder ×1", "Talrand deck ×1", "Lent to Sam ×1", "No location yet · Put away"),
             opt.map(::chipText)
         )
         assertEquals(
@@ -87,7 +87,7 @@ class CollectionLayoutTest {
                 "Stored in Trade binder, page 3, 1 copy",
                 "In Talrand deck, 1 copy",
                 "Lent to Sam, 1 copy",
-                "No place yet, 1 copy. Put away"
+                "No location yet, 1 copy. Put away"
             ),
             opt.map(::chipDescription)
         )
@@ -97,7 +97,7 @@ class CollectionLayoutTest {
         assertEquals("talrand", opt[2].deckId)
         // A copy tagged "lent …" with no loan is lent out, not unplaced.
         assertEquals(listOf("Lent out ×1"), index.getValue("elf").map(::chipText))
-        assertEquals(listOf("No place yet · Put away"), index.getValue("bolt").map(::chipText))
+        assertEquals(listOf("No location yet · Put away"), index.getValue("bolt").map(::chipText))
         assertEquals(listOf("Blue box › Artifacts ×1", "Talrand deck ×1"), index.getValue("ring").map(::chipText))
         // The wishlist's cards aren't owned; a slab has no chip.
         assertFalse("mox" in index)
@@ -108,13 +108,13 @@ class CollectionLayoutTest {
     fun `a row shows two chips then +N, the amber one always`() {
         val opt = index.getValue("opt")
         val (shown, more) = shownChips(opt)
-        assertEquals(listOf("Blue box › Instants ×2", "No place yet · Put away"), shown.map(::chipText))
+        assertEquals(listOf("Blue box › Instants ×2", "No location yet · Put away"), shown.map(::chipText))
         assertEquals(3, more)
         val (ring, none) = shownChips(index.getValue("ring"))
         assertEquals(2, ring.size)
         assertEquals(0, none)
-        assertEquals("3 more places", moreChipsDescription(3))
-        assertEquals("1 more place", moreChipsDescription(1))
+        assertEquals("3 more locations", moreChipsDescription(3))
+        assertEquals("1 more location", moreChipsDescription(1))
         assertEquals(emptyList<LocationChip>() to 0, shownChips(emptyList()))
     }
 
@@ -123,7 +123,7 @@ class CollectionLayoutTest {
         val byId = placesList.associateBy { it.id }
         val lent = lentByEntry(lentCopies(library, listOf(talrand)))
         assertEquals(
-            listOf("Blue box › Instants ×2", "No place yet · Put away"),
+            listOf("Blue box › Instants ×2", "No location yet · Put away"),
             entryChips(UNSORTED_COLLECTION_ID, pile.entries[0], byId, lent).map(::chipText)
         )
         assertEquals(listOf("Trade binder ×1"), entryChips("trades", trades.entries[0], byId, lent).map(::chipText))
@@ -142,7 +142,7 @@ class CollectionLayoutTest {
         assertEquals(listOf("elf"), bySet[3].items)
 
         val byPlace = groupLayout(cards, { placeKeys(index[it].orEmpty()) }, NO_PLACE_TITLE)
-        assertEquals(listOf("Blue box", "Lent out", "Talrand deck", "Trade binder", "No place yet"), byPlace.map { it.title })
+        assertEquals(listOf("Blue box", "Lent out", "Talrand deck", "Trade binder", "No location yet"), byPlace.map { it.title })
         assertEquals(listOf("opt", "ring"), byPlace[0].items)
         assertEquals(listOf("opt", "elf"), byPlace[1].items)
         assertEquals(listOf("opt", "bolt"), byPlace[4].items)
@@ -169,7 +169,7 @@ class CollectionLayoutTest {
         assertEquals(cards.map { it.first }, kept(null))
         assertEquals(2, quickCount(QuickFilter.NO_PLACE, cards, sets))
         assertEquals(QuickFilter.FOR_SALE, QuickFilter.fromKey("sale"))
-        assertEquals(listOf("Lent out", "For sale", "No place yet", "Graded"), QuickFilter.entries.map { it.label })
+        assertEquals(listOf("Lent out", "For sale", "No location yet", "Graded"), QuickFilter.entries.map { it.label })
     }
 
     @Test
@@ -177,9 +177,9 @@ class CollectionLayoutTest {
         val known = placesList.map { it.id }.toSet()
         assertEquals(1, placesUsed(pile, known))
         assertEquals(2, placesUsed(trades, known))
-        assertEquals("kept in 2 places", keptInPlacesLine(2, 2))
-        assertEquals("kept in 1 place", keptInPlacesLine(1, 9))
-        assertEquals("no place yet", keptInPlacesLine(0, 3))
+        assertEquals("kept in 2 locations", keptInPlacesLine(2, 2))
+        assertEquals("kept in 1 location", keptInPlacesLine(1, 9))
+        assertEquals("no location yet", keptInPlacesLine(0, 3))
         assertEquals("", keptInPlacesLine(0, 0))
         val byPlace = bindersByPlace(library)
         // The Unsorted pile isn't a binder: only Trades counts.
@@ -199,6 +199,6 @@ class CollectionLayoutTest {
         assertEquals("Stored in Shelf, 3 copies", findChipDescription(FindChip(FindChipKind.PLACE, "Shelf", 3)))
         assertEquals("In Atraxa deck, 1 copy", findChipDescription(FindChip(FindChipKind.DECK, "Atraxa deck", 1)))
         assertEquals("Lent to Sam, 2 copies", findChipDescription(FindChip(FindChipKind.LENT, "Lent to Sam", 2)))
-        assertEquals("No place yet, 1 copy", findChipDescription(FindChip(FindChipKind.NONE, "No place", 1)))
+        assertEquals("No location yet, 1 copy", findChipDescription(FindChip(FindChipKind.NONE, "No location", 1)))
     }
 }

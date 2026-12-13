@@ -221,8 +221,8 @@ fun LoansScreen(
                 if (people.isEmpty()) item {
                     EmptyPrompt(
                         Icons.Filled.Handshake,
-                        "Nothing lent out. Open a card or one of your places to lend from it.",
-                        actions = listOf(EmptyAction("Lend from a place", Icons.Filled.Inventory2, onLendFromPlace)),
+                        "Nothing lent out. Open a card or one of your locations to lend from it.",
+                        actions = listOf(EmptyAction("Lend from a location", Icons.Filled.Inventory2, onLendFromPlace)),
                         art = EmptyArt.lend
                     )
                 }
@@ -232,7 +232,7 @@ fun LoansScreen(
                 if (people.isNotEmpty()) item {
                     Text("“Got them back” puts each card where it came from.", style = MaterialTheme.typography.labelSmall, color = colors.textDim)
                 }
-                item { LoanButton("Lend from a place", primary = false, modifier = Modifier.fillMaxWidth()) { onLendFromPlace() } }
+                item { LoanButton("Lend from a location", primary = false, modifier = Modifier.fillMaxWidth()) { onLendFromPlace() } }
             } else {
                 when {
                     account == null -> item { Text("Sign in to see what friends have lent you.", color = colors.textMuted) }

@@ -143,7 +143,7 @@ fun UpkeepScreen(
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(report?.let { "${it.percent}%" } ?: "…", fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = colors.accentLight)
-                        Text("of copies have a place", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted, modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
+                        Text("of copies have a location", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted, modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
                     }
                     val share = report?.let { if (it.total > 0) it.placed.toFloat() / it.total else 0f } ?: 0f
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.surface2)) {

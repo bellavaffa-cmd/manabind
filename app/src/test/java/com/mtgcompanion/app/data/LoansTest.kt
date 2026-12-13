@@ -77,7 +77,7 @@ class LoansTest {
         assertEquals(3, copiesOut(loan))
         // The deck still lists Sol Ring, but it's lent out.
         assertEquals(listOf("Lent to Sam · From Atraxa deck ×1"), whereItIs(c, decks, "Sol Ring").first.map { "${it.title} · ${it.detail} ×${it.qty}" })
-        assertEquals(listOf("Red box › Red ×1", "Lent to Sam ×1", "No place yet ×1"), whereItIs(c, decks, "Lightning Bolt").first.map { "${it.title} ×${it.qty}" })
+        assertEquals(listOf("Red box › Red ×1", "Lent to Sam ×1", "No location yet ×1"), whereItIs(c, decks, "Lightning Bolt").first.map { "${it.title} ×${it.qty}" })
         // A lent copy can't be lent again.
         assertEquals(listOf("Red box › Red ×1", "Unsorted ×1"), lendSources(c, decks, name = "Lightning Bolt").map { "${it.from} ×${it.qty}" })
         assertEquals(emptyList<LendSource>(), lendSources(c, decks, name = "Sol Ring"))

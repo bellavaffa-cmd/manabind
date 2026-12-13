@@ -247,7 +247,7 @@ private fun PilesDialog(rules: List<PileRule>, collections: List<Collection>, on
                             OutlinedTextField(text, { v -> text = v; v.toIntOrNull()?.takeIf { it >= 0 }?.let { change(i, r.copy(keep = it)) } }, label = { Text("Copies to keep") }, singleLine = true)
                         }
                         Text("Where it goes", style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
-                        Choice("No place · No binder", r.to == null) { change(i, r.copy(to = null)) }
+                        Choice("No location · No binder", r.to == null) { change(i, r.copy(to = null)) }
                         Choice("The box whose rule fits", r.to == BY_RULE) { change(i, r.copy(to = BY_RULE)) }
                         places.forEach { n -> Choice("  ".repeat(n.depth) + n.place.name, r.to == n.place.id) { change(i, r.copy(to = n.place.id)) } }
                     }

@@ -45,8 +45,8 @@ private val tonightFirst = compareByDescending<PlacedCard> { (it.entry.forTrade 
  */
 fun whereTonight(name: String, placed: List<PlacedCard>, placeNames: Map<String, String>): String {
     val best = placed.filter { it.line.qty > 0 && sameCardName(it.entry.name, name) }.sortedWith(tonightFirst).firstOrNull()
-        ?: return "No place yet"
-    val place = placeNames[best.line.placeId] ?: "A place"
+        ?: return "No location yet"
+    val place = placeNames[best.line.placeId] ?: "A location"
     if (best.inPocket()) return "$place · ${pocketLabel(best.line.page!!, best.line.slot!!)}"
     return best.line.section?.let { "$place › $it" } ?: place
 }

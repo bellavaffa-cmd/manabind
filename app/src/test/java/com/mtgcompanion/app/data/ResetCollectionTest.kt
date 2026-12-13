@@ -97,11 +97,11 @@ class ResetCollectionTest {
     fun `what will go, counted and said`() {
         assertEquals("1,402 copies in 1 binder", resetCountsText(resetCounts(decks, collections, ResetScope.CARDS)))
         assertEquals(
-            "1,402 copies in 3 binders · 2 wishlist cards · 2 places · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal",
+            "1,402 copies in 3 binders · 2 wishlist cards · 2 locations · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal",
             resetCountsText(resetCounts(decks, collections, ResetScope.COLLECTION))
         )
         assertEquals(
-            "1,402 copies in 3 binders · 2 wishlist cards · 2 places · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal · 3 decks",
+            "1,402 copies in 3 binders · 2 wishlist cards · 2 locations · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal · 3 decks",
             resetCountsText(resetCounts(decks, collections, ResetScope.EVERYTHING))
         )
         val empty = Collection(id = UNSORTED_COLLECTION_ID, name = "Unsorted", createdAt = 1)

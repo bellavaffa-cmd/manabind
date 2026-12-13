@@ -31,7 +31,7 @@ class GradedTest {
     @Test
     fun `the raw copies that could be graded - a line per place, and the ones with no place`() {
         val c = listOf(pile(), binder(listOf(entry("sheo", SHEO, 3, 1, listOf(at("red", 1))))))
-        assertEquals(listOf("Red box ×1", "No place yet (Rares) ×2", "No place yet (Rares) · foil ×1"), rawSources(c, SHEO).map { "${it.label} ×${it.qty}" })
+        assertEquals(listOf("Red box ×1", "No location yet (Rares) ×2", "No location yet (Rares) · foil ×1"), rawSources(c, SHEO).map { "${it.label} ×${it.qty}" })
     }
 
     @Test
@@ -80,7 +80,7 @@ class GradedTest {
         assertEquals(
             listOf(
                 GradedLine("g1", "PSA 10", "Safe, study › Slabs · cert 12345678", 450.0, "safe"),
-                GradedLine("g2", "ACE 9", "No place yet", null, null)
+                GradedLine("g2", "ACE 9", "No location yet", null, null)
             ),
             gradedWhere(c, SHEO)
         )

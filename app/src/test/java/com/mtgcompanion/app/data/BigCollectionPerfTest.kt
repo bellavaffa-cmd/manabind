@@ -56,7 +56,7 @@ class BigCollectionPerfTest {
         under("storageSummary", 1500) { storageSummary(lib.collections, lib.decks) }
         under("upkeep", 3000) { upkeep(lib.collections, lib.decks, now = 1_790_000_000_000L, today = "2026-10-07") }
         val facts = { id: String -> PrintingFacts("s01", "1", 1.5, 3.0).takeIf { id.startsWith("p-") } }
-        under("value by place", 3000) { valueGroups(valueRows(lib.collections, lib.decks, facts), lib.collections) }
+        under("value by location", 3000) { valueGroups(valueRows(lib.collections, lib.decks, facts), lib.collections) }
     }
 
     @Test fun `every write's re-tagging stays quick, and leaves tagged copies as they are`() {

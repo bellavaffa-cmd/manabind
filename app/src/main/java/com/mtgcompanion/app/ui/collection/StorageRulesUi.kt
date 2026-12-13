@@ -286,8 +286,8 @@ fun RuleOrderDialog(collections: List<Collection>, onChange: (StorageChange) -> 
         title = { Text("Rule order", color = colors.accentLight, style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("When a card fits more than one place, it goes to the first one here.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
-                if (ids.isEmpty()) Text("No place has a rule yet. Change a place and say what it holds.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                Text("When a card fits more than one location, it goes to the first one here.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                if (ids.isEmpty()) Text("No location has a rule yet. Change a location and say what it holds.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
                 ids.forEachIndexed { i, id ->
                     val p = places.firstOrNull { it.id == id } ?: return@forEachIndexed
                     val dragged = dragging == id

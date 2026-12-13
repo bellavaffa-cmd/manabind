@@ -429,7 +429,7 @@ fun DeckDetailScreen(
                             if (onHistory != null) add(CardMenuAction("History", Icons.Filled.History, section = "Play", description = "Every change to the list, and versions saved by name") { onHistory() })
                             // Building it from storage, and taking it apart again (PullList.kt).
                             if (onPullList != null) {
-                                if (!d.holdsCards) add(CardMenuAction("Build this deck", Icons.Filled.Inventory2, section = "Your cards", description = "A pull list: its cards, place by place") { onPullList() })
+                                if (!d.holdsCards) add(CardMenuAction("Build this deck", Icons.Filled.Inventory2, section = "Your cards", description = "A pull list: its cards, location by location") { onPullList() })
                                 else if (pullNeeds(d).isNotEmpty()) add(CardMenuAction("Pull list", Icons.Filled.Inventory2, section = "Your cards", description = "Fetch the cards it still needs from storage") { onPullList() })
                             }
                             if (onTakeApart != null && d.holdsCards && d.cards.any { it.quantity - proxyCopies(d, it) > 0 }) {

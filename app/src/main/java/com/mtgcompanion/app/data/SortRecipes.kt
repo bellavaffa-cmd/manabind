@@ -53,7 +53,7 @@ val APART_LABELS = mapOf("FOIL" to "Foils", "FOREIGN" to "Not English", "PLAYED"
 val LEVEL_BYS = listOf("VALUE", "COLOUR", "TYPE", "SET", "MANA_VALUE", "RARITY", "IDENTITY", "NAME", "NUMBER")
 val LEVEL_LABELS = mapOf(
     "VALUE" to "Value", "COLOUR" to "Colour", "IDENTITY" to "Colour identity", "SET" to "Set", "MANA_VALUE" to "Mana value",
-    "RARITY" to "Rarity", "TYPE" to "Card type", "NAME" to "A–Z", "NUMBER" to "Collector number", "PLACE" to "Place"
+    "RARITY" to "Rarity", "TYPE" to "Card type", "NAME" to "A–Z", "NUMBER" to "Collector number", "PLACE" to "Location"
 )
 
 /**
@@ -115,7 +115,7 @@ private val DEFAULT_LETTERS = listOf("A", "F", "L", "R")
 fun splitLevel(l: SplitLevel): SplitLevel {
     if (l.by == PLACE_LEVEL) {
         val ids = l.places.orEmpty()
-        return SplitLevel(PLACE_LEVEL, places = ids, names = ids.indices.map { l.names?.getOrNull(it) ?: "Place ${it + 1}" })
+        return SplitLevel(PLACE_LEVEL, places = ids, names = ids.indices.map { l.names?.getOrNull(it) ?: "Location ${it + 1}" })
     }
     val by = if (l.by in LEVEL_BYS) l.by else "COLOUR"
     return when (by) {
@@ -254,7 +254,7 @@ fun levelBuckets(level: SplitLevel, fmt: (Double) -> String): List<RecipeBucket>
         }
         "RARITY" -> RECIPE_RARITY_BUCKETS.map { (key, label, band) -> RecipeBucket(key, label, band) }
         "TYPE" -> TYPE_SECTIONS.map { RecipeBucket(it.lowercase(), it, null) }
-        PLACE_LEVEL -> l.names!!.mapIndexed { i, n -> RecipeBucket("p$i", n, null) } + RecipeBucket("none", "No place fits", null)
+        PLACE_LEVEL -> l.names!!.mapIndexed { i, n -> RecipeBucket("p$i", n, null) } + RecipeBucket("none", "No location fits", null)
         else -> {
             val letters = l.letters!!
             letters.mapIndexed { i, c ->
@@ -323,7 +323,7 @@ fun levelLine(level: SplitLevel, fmt: (Double) -> String): String {
     val l = splitLevel(level)
     if (l.by == "COLOUR") return if (l.lands == true) "W · U · B · R · G · Multi · Colourless · Lands" else "W · U · B · R · G · Multi · Colourless/lands"
     if (l.by == "IDENTITY") return "W · U · B · R · G · Multi · Colourless"
-    if (l.by == PLACE_LEVEL) return "A pile per place, in your rule order · No place fits"
+    if (l.by == PLACE_LEVEL) return "A pile per location, in your rule order · No location fits"
     val buckets = levelBuckets(l, fmt)
     if (l.by == "VALUE" && l.restOn == true) return buckets.dropLast(1).joinToString(" · ") { it.label } + " apart, rest continue"
     if (l.by == "SET" && l.sets!!.isEmpty()) return "One pile per set you name"

@@ -281,7 +281,7 @@ private fun templateLine(r: SortRecipe): String = when (r.id) {
     "tpl-set" -> "One pile per set, then collector number"
     "tpl-value" -> levelLine(r.levels[0], ::fmtLocal)
     "tpl-needs" -> "Decks need it · friends want it · binder gaps · trade · bulk"
-    "tpl-storage" -> r.levels[0].names.orEmpty().joinToString(" · ") + " · No place fits"
+    "tpl-storage" -> r.levels[0].names.orEmpty().joinToString(" · ") + " · No location fits"
     else -> recipeLine(r, ::fmtLocal)
 }
 
@@ -494,7 +494,7 @@ private fun RecipeLayout(
     fun goesTo(p: RecipePile): String = when (p.key) {
         "S:DECKS" -> "For their decks"
         "S:BINDER" -> "Into its binder"
-        else -> pileGoesTo(draft, p).let { to -> if (to == BY_RULE) "Place whose rules fit" else if (to.isEmpty()) "No binder" else places.firstOrNull { it.id == to }?.name ?: "No place" }
+        else -> pileGoesTo(draft, p).let { to -> if (to == BY_RULE) "Location whose rules fit" else if (to.isEmpty()) "No binder" else places.firstOrNull { it.id == to }?.name ?: "No location" }
     }
     val begin = {
         if (!draft.isTemplate && sortRecipe(start) != draft) onChange { saveRecipe(it, draft) }
@@ -546,7 +546,7 @@ private fun RecipeLayout(
             title = { Text("Where pile ${p.number} goes", color = colors.accentLight) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (listOf(BY_RULE to "The place whose rules fit", "" to "No place · No binder") + placeTree(places).map { it.place.id to "  ".repeat(it.depth) + it.place.name }).forEach { (id, name) ->
+                    (listOf(BY_RULE to "The location whose rules fit", "" to "No location · No binder") + placeTree(places).map { it.place.id to "  ".repeat(it.depth) + it.place.name }).forEach { (id, name) ->
                         RecipeRow(name, if (pileGoesTo(draft, p) == id) "Chosen" else "", mine = pileGoesTo(draft, p) == id) { draft = withGoTo(draft, p.key, id); placing = null }
                     }
                 }
@@ -751,7 +751,7 @@ private fun fileLine(s: RecipeSessionState, piles: List<RecipePile>, collections
                 val binders = live.filter { it.pile == p.number }.mapNotNull { it.reason?.binder }.distinct()
                 parts += "${p.number} to the ${binders.joinToString(" and ")} ${if (binders.size == 1) "binder" else "binders"} with page and slot"
             }
-            p.key == "S:DECKS" -> parts += "${p.number} with no place, for the decks' pull lists"
+            p.key == "S:DECKS" -> parts += "${p.number} with no location, for the decks' pull lists"
             to.isNotEmpty() && to != BY_RULE -> parts += "${p.number} to ${places.firstOrNull { it.id == to }?.name ?: "its place"}"
             to.isEmpty() -> parts += "${p.number} to No binder"
         }

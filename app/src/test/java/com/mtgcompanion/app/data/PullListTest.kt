@@ -87,7 +87,7 @@ class PullListTest {
         assertEquals(listOf(
             "PLACE: Red box › Red (Shelf, study)",
             "PLACE: Rares binder (Shelf, study)",
-            "LOOSE: No place yet (Owned, not put away)",
+            "LOOSE: No location yet (Owned, not put away)",
             "DECK: In another deck (Only another deck has it)",
             "BASIC: Basic lands (From your basics)",
             "MISSING: Not owned"
@@ -211,14 +211,14 @@ class PullListTest {
             origin.groups[1].rows.map { "${it.name} ×${it.qty}${if (it.fromOrigin) " (came from here)" else ""} — ${it.hint}" }
         )
         // Its place is gone, and no box takes lands: no place yet.
-        assertEquals("No place yet · or keep with the deck box", origin.groups[2].detail)
+        assertEquals("No location yet · or keep with the deck box", origin.groups[2].detail)
         // The proxy isn't a copy to put back.
         assertEquals(6, origin.total)
         val rule = putBackList(built, collections, PutBackMode.RULE, facts)
         assertEquals(listOf("Goblin Matron ×2"), rule.groups[1].rows.map { "${it.name} ×${it.qty}" })
         // With nothing known of its colours, a card no section takes has no place yet.
         val bare = putBackList(built, collections, PutBackMode.RULE)
-        assertEquals(listOf("NONE: No place yet", "BASIC: Mountains"), bare.groups.map { "${it.kind}: ${it.title}" })
+        assertEquals(listOf("NONE: No location yet", "BASIC: Mountains"), bare.groups.map { "${it.kind}: ${it.title}" })
         assertEquals(Spot("red", section = "Blue"), bestPlaceByRule(places, CardFacts("Brainstorm", colors = listOf("U")), collections)?.first)
         assertNull(bestPlaceByRule(places, CardFacts("Sol Ring", colors = emptyList()), collections))
         assertEquals("Plains", basicsTitle("Plains"))

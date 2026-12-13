@@ -244,7 +244,7 @@ fun GradedScreen(
                 )
             }
 
-            PickField("Where", placeId, listOf("" to "No place yet") + placeTree(places).map { it.place.id to ("  ".repeat(it.depth) + it.place.name) }) {
+            PickField("Where", placeId, listOf("" to "No location yet") + placeTree(places).map { it.place.id to ("  ".repeat(it.depth) + it.place.name) }) {
                 placeId = it
                 section = ""
             }
@@ -269,7 +269,7 @@ fun GradedScreen(
             title = { Text(if (raw) "Out of its slab?" else "Remove this graded copy?", color = colors.accentLight) },
             text = {
                 Text(
-                    if (raw) "It goes back to being a raw copy, in the binder it came from and in its place — it fills deck slots again."
+                    if (raw) "It goes back to being a raw copy, in the binder it came from and in its location — it fills deck slots again."
                     else "It leaves your collection — sold or gone. Its raw copy doesn't come back.",
                     color = colors.textMuted
                 )

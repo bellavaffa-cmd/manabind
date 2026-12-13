@@ -70,7 +70,7 @@ fun PlaceLabelPanel(
         Column(panel, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.QrCode2, contentDescription = null, tint = colors.textDim)
-                Text("This label's place isn't in your collection", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                Text("This label's location isn't in your collection", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
             }
             Text("It may have been deleted, or the label belongs to another account.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("OK", color = colors.accent) }

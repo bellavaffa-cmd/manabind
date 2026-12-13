@@ -325,7 +325,7 @@ class AdvancedFilterTest {
         assertTrue(matches(AdvancedFilter(place = "none"), solRing, facts["ring"]))
         assertFalse(matches(AdvancedFilter(place = "none"), bolt, facts["bolt"]))
         assertEquals(listOf("Red box"), filterChips(CollectionFilter(), AdvancedFilter(place = "red"), binderName, usd) { if (it == "red") "Red box" else null }.map { it.label })
-        assertEquals(listOf("No place yet"), filterChips(CollectionFilter(), AdvancedFilter(place = "none"), binderName, usd).map { it.label })
+        assertEquals(listOf("No location yet"), filterChips(CollectionFilter(), AdvancedFilter(place = "none"), binderName, usd).map { it.label })
         assertEquals("", removeChip(CollectionFilter(), AdvancedFilter(place = "red"), "place").second.place)
         assertEquals(1, AdvancedFilter(place = "red").count)
     }

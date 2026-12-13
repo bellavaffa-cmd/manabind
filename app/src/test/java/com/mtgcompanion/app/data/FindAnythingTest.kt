@@ -74,7 +74,7 @@ class FindAnythingTest {
     @Test
     fun `copies with no place, to sell, and cards only in decks as proxies`() {
         val bolt = findIn(index, "bolt").cards[0]
-        assertEquals(listOf("No place ×3", "To sell ×2"), bolt.chips.map { chipLabel(it) })
+        assertEquals(listOf("No location ×3", "To sell ×2"), bolt.chips.map { chipLabel(it) })
         val gob = findIn(index, "goblin guide").cards[0]
         assertEquals(0, gob.copies)
         assertEquals("Proxy only", copiesLine(gob))
@@ -85,8 +85,8 @@ class FindAnythingTest {
 
     @Test
     fun `places, with what is inside`() {
-        assertEquals(listOf(FoundPlace("shelf", "Shelf, study", "3 places inside")), findIn(index, "shelf").places)
-        assertEquals(listOf(FoundPlace("red", "Red box", "1 place inside · in Shelf, study")), findIn(index, "red").places)
+        assertEquals(listOf(FoundPlace("shelf", "Shelf, study", "3 locations inside")), findIn(index, "shelf").places)
+        assertEquals(listOf(FoundPlace("red", "Red box", "1 location inside · in Shelf, study")), findIn(index, "red").places)
         assertEquals(listOf(FoundPlace("blue", "Blue box", "Box · 0 copies · in Shelf, study")), findIn(index, "blue").places)
     }
 

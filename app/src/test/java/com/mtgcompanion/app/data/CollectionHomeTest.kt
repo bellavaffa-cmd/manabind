@@ -52,7 +52,7 @@ class CollectionHomeTest {
     @Test
     fun `the To do - one of each kind first, put away and a pull list on top, at most three`() {
         val items = listOf(
-            item(UpkeepKind.PUT_AWAY, "118 copies have no place"),
+            item(UpkeepKind.PUT_AWAY, "118 copies have no location"),
             item(UpkeepKind.CHECK, "Red box not checked in 120 days"),
             item(UpkeepKind.CHECK, "Blue box not checked in 100 days"),
             item(UpkeepKind.SPLIT, "Old box is 96% full", action = "Split"),
@@ -61,7 +61,7 @@ class CollectionHomeTest {
         val decks = mapOf("d1" to "Krenko")
         assertEquals(
             listOf(
-                "118 copies have no place · Put away",
+                "118 copies have no location · Put away",
                 "Krenko pull list: 30 of 60 · Carry on",
                 "Red box not checked in 120 days · Check"
             ),

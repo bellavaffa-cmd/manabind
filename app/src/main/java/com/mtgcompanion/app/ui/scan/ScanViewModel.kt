@@ -1574,7 +1574,7 @@ class ScanViewModel(
         _recipe.value = null
         _mode.value = ScannerMode.PUT_AWAY
         loadStorageData()
-        _uiState.update { it.copy(status = if (placeId == PUT_AWAY_BY_RULE) "Each card goes to the place whose rules fit it" else "Scan cards to put them away") }
+        _uiState.update { it.copy(status = if (placeId == PUT_AWAY_BY_RULE) "Each card goes to the location whose rules fit it" else "Scan cards to put them away") }
     }
 
     /**
@@ -1821,7 +1821,7 @@ class ScanViewModel(
                 else {
                     clearJobs()
                     _mode.value = ScannerMode.CHECK
-                    _uiState.update { it.copy(status = "Pick the place to check") }
+                    _uiState.update { it.copy(status = "Pick the location to check") }
                 }
             }
         }
@@ -1836,7 +1836,7 @@ class ScanViewModel(
     private fun waitingFor(): String? = when (_mode.value) {
         ScannerMode.SORT -> if (_sort.value == null && _recipe.value == null) "Start the sort first — or pick a recipe" else null
         ScannerMode.PUT_AWAY -> if (_putAwayTarget.value == null) "Pick where the cards go first" else null
-        ScannerMode.CHECK -> if (_check.value == null) "Pick the place to check first" else null
+        ScannerMode.CHECK -> if (_check.value == null) "Pick the location to check first" else null
         else -> null
     }
 
@@ -2275,7 +2275,7 @@ class ScanViewModel(
             val best = bestPlaceByRule(placesOf(cols), cardFactsOf(card), cols, scannedRuleCard(card), ::storageFactsOf, { Prices.money.value.toUsd(it) }, needRoom = true)
             if (best != null) return putAwayCard(card, best.second.id)
             val row = ScanRow(nextScanId++, card, System.currentTimeMillis(), exact)
-            setScanned(listOf(row) + _uiState.value.scannedCards, "No place fits ${card.name} — it's in Add cards: choose a place, or make a rule for cards like it")
+            setScanned(listOf(row) + _uiState.value.scannedCards, "No location fits ${card.name} — it's in Add cards: choose a location, or make a rule for cards like it")
             ScanFeedback.cardRecognised(card)
             return row.id
         }

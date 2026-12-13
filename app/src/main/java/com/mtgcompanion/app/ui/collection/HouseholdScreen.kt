@@ -178,7 +178,7 @@ fun HouseholdScreen(
                     val d = state.data
                     item {
                         Text(
-                            "Keep cards on the same shelf as someone you live with. Each of you still owns your own cards: they see what you keep in the places you share, and can't change it.",
+                            "Keep cards on the same shelf as someone you live with. Each of you still owns your own cards: they see what you keep in the locations you share, and can't change it.",
                             style = MaterialTheme.typography.bodyMedium, color = colors.textMuted
                         )
                     }
@@ -404,7 +404,7 @@ private fun HouseholdView(
                                     val wide = Modifier.fillMaxWidth()
                                     if (!l.readOnly && myPlaces.any { it.id == l.place.placeId }) LoanButton("Open", primary = false, modifier = wide) { onOpenPlace(l.place.placeId) }
                                     if (l.canJoin) LoanButton("Keep my cards here too", primary = false, modifier = wide) { join(l.place.placeId) }
-                                    if (l.mine) LoanButton("Stop sharing this place", primary = false, modifier = wide) { act { social.household.unsharePlace(h.id, l.place.placeId) } }
+                                    if (l.mine) LoanButton("Stop sharing this location", primary = false, modifier = wide) { act { social.household.unsharePlace(h.id, l.place.placeId) } }
                                     if (!l.mine && !l.readOnly) LoanButton("Take my cards off", primary = false, modifier = wide) { act { social.household.unsharePlace(h.id, l.place.placeId) } }
                                 }
                             }
@@ -413,7 +413,7 @@ private fun HouseholdView(
                 }
             }
             item {
-                LoanButton(if (myPlaces.isEmpty()) "Make a place in Storage first" else "Share a place", primary = false, modifier = Modifier.fillMaxWidth(), enabled = unshared.isNotEmpty()) { sharing = true }
+                LoanButton(if (myPlaces.isEmpty()) "Make a location in Storage first" else "Share a location", primary = false, modifier = Modifier.fillMaxWidth(), enabled = unshared.isNotEmpty()) { sharing = true }
             }
             item {
                 Column(
@@ -459,7 +459,7 @@ private fun HouseholdView(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        if (friends.isEmpty()) "Add them as a friend first: invitations go to friends." else "They see what you keep in the places you share, and can’t change it.",
+                        if (friends.isEmpty()) "Add them as a friend first: invitations go to friends." else "They see what you keep in the locations you share, and can’t change it.",
                         style = MaterialTheme.typography.bodySmall, color = colors.textMuted
                     )
                     friends.forEach { f ->
@@ -471,7 +471,7 @@ private fun HouseholdView(
         )
     }
     if (sharing) {
-        PlacePickerDialog("Share a place", unshared, onDismiss = { sharing = false }) { id ->
+        PlacePickerDialog("Share a location", unshared, onDismiss = { sharing = false }) { id ->
             sharing = false
             val p = myPlaces.firstOrNull { it.id == id }
             if (p != null) act { social.household.sharePlace(h.id, p) }
@@ -482,7 +482,7 @@ private fun HouseholdView(
             onDismissRequest = { leaving = false },
             containerColor = colors.surface,
             title = { Text("Stop sharing?", color = colors.accentLight) },
-            text = { Text("Your cards stay yours and where they are. The others stop seeing what you keep in the shared places, and you stop seeing theirs.", color = colors.textMuted) },
+            text = { Text("Your cards stay yours and where they are. The others stop seeing what you keep in the shared locations, and you stop seeing theirs.", color = colors.textMuted) },
             confirmButton = {
                 TextButton(onClick = {
                     leaving = false

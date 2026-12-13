@@ -192,7 +192,7 @@ fun SortStartPanel(last: SortRecipe?, line: String?, onStart: () -> Unit, onLayo
 fun PlacePromptPanel(title: String, text: String, onPick: () -> Unit, onAuto: (() -> Unit)?, modifier: Modifier = Modifier) {
     PromptPanel(title, text, modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            PromptButton("Pick a place", primary = true, modifier = Modifier.weight(1f), onClick = onPick)
+            PromptButton("Pick a location", primary = true, modifier = Modifier.weight(1f), onClick = onPick)
             if (onAuto != null) PromptButton("Let the app choose", primary = false, modifier = Modifier.weight(1f), onClick = onAuto)
         }
     }

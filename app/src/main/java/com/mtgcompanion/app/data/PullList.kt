@@ -262,7 +262,7 @@ fun pullList(deck: Deck, collections: List<Collection>, decks: List<Deck>): Pull
                     g.rows += PullRow(key, need.name, need.scryfallId, take, src, hint, listOfNotNull(g.title.ifEmpty { null }, hint).joinToString(" · "))
                 }
                 is PullSource.Loose -> {
-                    val g = groupFor(PullGroupKind.LOOSE, "loose") { GroupBuilder("loose", PullGroupKind.LOOSE, "No place yet", "Owned, not put away", null, null) }
+                    val g = groupFor(PullGroupKind.LOOSE, "loose") { GroupBuilder("loose", PullGroupKind.LOOSE, "No location yet", "Owned, not put away", null, null) }
                     val hint = "In ${collectionName(src.collectionId)}${if (src.foil) " · foil" else ""}"
                     g.rows += PullRow(key, need.name, need.scryfallId, take, src, hint, hint)
                 }
@@ -330,7 +330,7 @@ fun sellPullList(collections: List<Collection>): PullListData {
             )
         }
         if (row.loose > 0) {
-            val g = groups.getOrPut("loose") { GroupBuilder("loose", PullGroupKind.LOOSE, "No place yet", "Owned, not put away", null, null) }
+            val g = groups.getOrPut("loose") { GroupBuilder("loose", PullGroupKind.LOOSE, "No location yet", "Owned, not put away", null, null) }
             val hint = "In ${collectionName(row.collectionId)}"
             g.rows += PullRow("sell:${row.key}:loose", row.name, row.scryfallId, row.loose, PullSource.Loose(row.collectionId, row.scryfallId, false), hint, hint)
         }
@@ -762,7 +762,7 @@ fun putBackList(deck: Deck, collections: List<Collection>, mode: PutBackMode, fa
             if (left > 0) add(left, false, bestPlaceByRule(places, f, collections)?.first, false)
         }
     }
-    fun destTitle(dest: Spot?) = if (dest != null) placeGroup(places, dest.placeId, dest.section).title else "No place yet"
+    fun destTitle(dest: Spot?) = if (dest != null) placeGroup(places, dest.placeId, dest.section).title else "No location yet"
     val groups = LinkedHashMap<String, Triple<PutBackGroupKind, PlaceGroupHead, MutableList<PutBackRow>>>()
     val groupPlace = HashMap<String, Pair<String?, String?>>()
     for ((row, basic) in rows) {
@@ -777,7 +777,7 @@ fun putBackList(deck: Deck, collections: List<Collection>, mode: PutBackMode, fa
                 groupPlace[head.key] = row.dest.placeId to row.dest.section
                 groups.getOrPut(head.key) { Triple(PutBackGroupKind.PLACE, head, mutableListOf()) }.third += row
             }
-            else -> groups.getOrPut("none") { Triple(PutBackGroupKind.NONE, PlaceGroupHead("none", "No place yet", "No box rule fits these"), mutableListOf()) }.third += row
+            else -> groups.getOrPut("none") { Triple(PutBackGroupKind.NONE, PlaceGroupHead("none", "No location yet", "No box rule fits these"), mutableListOf()) }.third += row
         }
     }
     val all = groups.values.map { (kind, head, list) ->

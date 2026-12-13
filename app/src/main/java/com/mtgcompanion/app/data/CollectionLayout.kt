@@ -26,7 +26,7 @@ enum class CollectionTab(val key: String, val label: String) {
 
 /** The Cards tab's Group by. */
 enum class CardGroupBy(val key: String, val label: String) {
-    NONE("none", "None"), SET("set", "Set"), BINDER("binder", "Binder"), PLACE("place", "Place");
+    NONE("none", "None"), SET("set", "Set"), BINDER("binder", "Binder"), PLACE("place", "Location");
     companion object {
         fun fromKey(key: String?): CardGroupBy = entries.firstOrNull { it.key == key } ?: NONE
     }
@@ -36,7 +36,7 @@ enum class CardGroupBy(val key: String, val label: String) {
 enum class QuickFilter(val key: String, val label: String, val manage: String) {
     LENT_OUT("lent", "Lent out", "Loans"),
     FOR_SALE("sale", "For sale", "To sell"),
-    NO_PLACE("noplace", "No place yet", "Put cards away"),
+    NO_PLACE("noplace", "No location yet", "Put cards away"),
     GRADED("graded", "Graded", "Graded cards");
     companion object {
         fun fromKey(key: String?): QuickFilter? = entries.firstOrNull { it.key == key }
@@ -106,7 +106,7 @@ fun chipText(chip: LocationChip): String = when (chip.kind) {
     LocationKind.PLACE -> (if (chip.section != null) "${chip.place} › ${chip.section}" else chip.place.orEmpty()) + " ×${count(chip.qty)}"
     LocationKind.DECK -> "${deckTitle(chip.deck.orEmpty())} ×${count(chip.qty)}"
     LocationKind.LENT -> (if (chip.loanTo != null) "Lent to ${chip.loanTo}" else "Lent out") + " ×${count(chip.qty)}"
-    LocationKind.NONE -> "No place yet · Put away"
+    LocationKind.NONE -> "No location yet · Put away"
 }
 
 private fun copies(n: Int) = "${count(n)} ${if (n == 1) "copy" else "copies"}"
@@ -116,7 +116,7 @@ fun chipDescription(chip: LocationChip): String = when (chip.kind) {
     LocationKind.PLACE -> "Stored in ${chip.place}" + (chip.section?.let { ", $it section" } ?: "") + (chip.page?.let { ", page $it" } ?: "") + ", ${copies(chip.qty)}"
     LocationKind.DECK -> "In ${deckTitle(chip.deck.orEmpty())}, ${copies(chip.qty)}"
     LocationKind.LENT -> (if (chip.loanTo != null) "Lent to ${chip.loanTo}" else "Lent out") + ", ${copies(chip.qty)}"
-    LocationKind.NONE -> "No place yet, ${copies(chip.qty)}. Put away"
+    LocationKind.NONE -> "No location yet, ${copies(chip.qty)}. Put away"
 }
 
 /** What a screen reader says for a Find anything chip, in the same words as a row's (chipDescription). */
@@ -126,7 +126,7 @@ fun findChipDescription(chip: FindChip): String = when (chip.kind) {
         "Stored in ${parts[0]}" + (if (parts.size > 1) ", ${parts.drop(1).joinToString(" › ")} section" else "") + ", ${copies(chip.qty)}"
     }
     FindChipKind.DECK -> "In ${chip.label}, ${copies(chip.qty)}"
-    FindChipKind.NONE -> "No place yet, ${copies(chip.qty)}"
+    FindChipKind.NONE -> "No location yet, ${copies(chip.qty)}"
     else -> "${chip.label}, ${copies(chip.qty)}"
 }
 
@@ -146,7 +146,7 @@ fun shownChips(chips: List<LocationChip>, max: Int = ROW_CHIPS_MAX): Pair<List<L
 }
 
 /** "+3", said: "3 more places". */
-fun moreChipsDescription(more: Int): String = "$more more ${if (more == 1) "place" else "places"}"
+fun moreChipsDescription(more: Int): String = "$more more ${if (more == 1) "location" else "locations"}"
 
 private val ORDER = listOf(LocationKind.PLACE, LocationKind.DECK, LocationKind.LENT, LocationKind.NONE)
 
@@ -273,7 +273,7 @@ fun binderKeys(sources: List<Triple<String, String, String>>): List<GroupKey> = 
 }
 
 /** The last group's title when grouping by place. */
-const val NO_PLACE_TITLE = "No place yet"
+const val NO_PLACE_TITLE = "No location yet"
 
 // ---- Cards tab: quick filters ----
 
@@ -327,8 +327,8 @@ fun placesUsed(collection: Collection, known: Set<String>): Int {
 
 /** "Kept in 3 places", "Kept in 1 place", "No place yet" (nothing placed, but cards), "" for an empty binder. */
 fun keptInPlacesLine(places: Int, cards: Int): String = when {
-    places > 0 -> "kept in ${count(places)} ${if (places == 1) "place" else "places"}"
-    cards > 0 -> "no place yet"
+    places > 0 -> "kept in ${count(places)} ${if (places == 1) "location" else "locations"}"
+    cards > 0 -> "no location yet"
     else -> ""
 }
 

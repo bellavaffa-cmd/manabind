@@ -404,7 +404,7 @@ private fun PocketMoveDialog(
                 }
                 if (!valid) Text("A page from 1, and a slot from 1 to $pockets.", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
                 if (there != null) Text("$there is there now — they swap pockets.", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
-                TextButton(onClick = { picking = true }) { Text("Another place…", color = colors.accent) }
+                TextButton(onClick = { picking = true }) { Text("Another location…", color = colors.accent) }
             }
         },
         confirmButton = {

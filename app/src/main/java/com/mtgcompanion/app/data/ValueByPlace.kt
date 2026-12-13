@@ -86,7 +86,7 @@ fun valueRows(collections: List<Collection>, decks: List<Deck>, facts: (String) 
                 if (n <= 0) continue
                 row(
                     e.name, e.scryfallId, condition, language, foil, n,
-                    if (tagged) ValueKind.LENT else ValueKind.NONE, if (tagged) "lent" else "none", if (tagged) "Lent out" else "No place yet", ""
+                    if (tagged) ValueKind.LENT else ValueKind.NONE, if (tagged) "lent" else "none", if (tagged) "Lent out" else "No location yet", ""
                 )
             }
         }
@@ -117,7 +117,7 @@ fun valueRows(collections: List<Collection>, decks: List<Deck>, facts: (String) 
         val here = inPlace(g.placeId)
         rows += ValueRow(
             g.name, g.scryfallId, p?.set?.uppercase() ?: "", p?.number ?: "", g.isFoil, "", "", 1,
-            if (here) ValueKind.PLACE else ValueKind.NONE, if (here) g.placeId!! else "none", if (here) pathOf(g.placeId!!) else "No place yet",
+            if (here) ValueKind.PLACE else ValueKind.NONE, if (here) g.placeId!! else "none", if (here) pathOf(g.placeId!!) else "No location yet",
             if (here) g.section.orEmpty() else "", g.valueUsd, label = "Graded", grade = gradeLabel(g)
         )
     }
@@ -126,7 +126,7 @@ fun valueRows(collections: List<Collection>, decks: List<Deck>, facts: (String) 
         val here = inPlace(s.placeId)
         rows += ValueRow(
             s.name, "", s.setCode?.uppercase().orEmpty(), "", false, "", "", s.count,
-            if (here) ValueKind.PLACE else ValueKind.NONE, if (here) s.placeId!! else "none", if (here) pathOf(s.placeId!!) else "No place yet",
+            if (here) ValueKind.PLACE else ValueKind.NONE, if (here) s.placeId!! else "none", if (here) pathOf(s.placeId!!) else "No location yet",
             "", s.valueUsd, label = "Sealed"
         )
     }
@@ -165,7 +165,7 @@ fun valueGroups(rows: List<ValueRow>, collections: List<Collection>): ValueTotal
             val place = if (r.kind == ValueKind.PLACE) places.firstOrNull { it.id == r.group } else null
             ValueGroup(
                 r.group, r.kind,
-                place?.name ?: when (r.kind) { ValueKind.DECKS -> "Deck boxes"; ValueKind.LENT -> "Lent out"; else -> "No place yet" },
+                place?.name ?: when (r.kind) { ValueKind.DECKS -> "Deck boxes"; ValueKind.LENT -> "Lent out"; else -> "No location yet" },
                 if (place != null) parentsOf(places, place.id).joinToString(" › ") { it.name } else "",
                 0.0, 0
             )

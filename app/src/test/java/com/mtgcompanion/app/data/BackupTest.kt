@@ -158,7 +158,7 @@ class BackupTest {
         assertEquals(
             listOf(
                 "60 decks · 42 binders",
-                "25,000 copies in 80 places",
+                "25,000 copies in 80 locations",
                 "25 loans · 60 sealed · 40 graded · 25 pieces of gear",
                 "720 deck history entries · 1 photo"
             ),

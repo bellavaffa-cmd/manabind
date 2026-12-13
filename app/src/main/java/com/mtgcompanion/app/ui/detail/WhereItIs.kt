@@ -190,7 +190,7 @@ fun WhereItIsPanel(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = colors.surface2, contentColor = colors.textPrimary),
                     modifier = Modifier.weight(1f).height(44.dp)
-                ) { Text("Give it a place") }
+                ) { Text("Give it a location") }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -262,7 +262,7 @@ fun WhereItIsPanel(
     }
 
     if (giving) {
-        PlacePickerDialog("Give $name a place", places, onDismiss = { giving = false }) { placeId ->
+        PlacePickerDialog("Give $name a location", places, onDismiss = { giving = false }) { placeId ->
             giving = false
             placesOf(collections).firstOrNull { it.id == placeId }?.let { place ->
                 CopyHistoryStore.record(listOf(putAwayMove(System.currentTimeMillis(), MoveCard(name, card?.id), 1, MoveSpot(place.id, place.name), null)))
@@ -311,12 +311,12 @@ private fun MoveCopyDialog(
                 Text("From", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
                 sources.forEachIndexed { i, (line, qty) ->
                     Choice(
-                        text = (line?.let { it.title + if (it.detail.isNotEmpty()) " (${it.detail})" else "" } ?: "No place yet") + " — $qty",
+                        text = (line?.let { it.title + if (it.detail.isNotEmpty()) " (${it.detail})" else "" } ?: "No location yet") + " — $qty",
                         selected = i == from
                     ) { from = i; count = 1 }
                 }
                 Text("To", style = MaterialTheme.typography.labelMedium, color = colors.textMuted, modifier = Modifier.padding(top = 8.dp))
-                Choice("No place", to == null) { to = null }
+                Choice("No location", to == null) { to = null }
                 placeTree(places).forEach { node ->
                     Choice("  ".repeat(node.depth) + node.place.name, to == node.place.id) { to = node.place.id }
                 }

@@ -146,7 +146,7 @@ class BinderViewsTest {
         assertEquals("All sorted", noBinderLine(BinderView(UNSORTED_COLLECTION_ID, emptyList(), emptyList())))
         assertEquals("3 cards, not in a binder", noBinderLine(BinderView(UNSORTED_COLLECTION_ID, listOf(CollectionEntry("x", "x", null, quantity = 3)), emptyList())))
         assertEquals("2 cards · 2 in decks, not in a binder", noBinderLine(BinderView(UNSORTED_COLLECTION_ID, emptyList(), view.deckCopies)))
-        assertEquals("kept in 3 places · 2 decks", keptInPlacesAndDecksLine(3, 10, 2))
+        assertEquals("kept in 3 locations · 2 decks", keptInPlacesAndDecksLine(3, 10, 2))
         assertEquals("1 deck", keptInPlacesAndDecksLine(0, 0, 1))
         assertEquals("No binder", binder(UNSORTED_COLLECTION_ID, name = "Unsorted").shownName)
         assertEquals("Binder: Rares ×1", cardBindersLine(listOf(BinderRef("b1", 1), BinderRef("gone", 1)), mapOf("b1" to "Rares")))

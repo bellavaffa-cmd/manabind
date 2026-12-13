@@ -572,8 +572,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.boxTab(
         ) {
             if (box == null) {
                 Text(
-                    if (cube.cube?.boxPlaceId != null) "The cube box isn't one of your storage places any more (deleted, or the collection was reset). Make it again to keep track of the cards in it."
-                    else "Keep the cube's cards together: the cube box is a storage place, so every owned card in it says where it is. The pull list fetches the rest from wherever they are now.",
+                    if (cube.cube?.boxPlaceId != null) "The cube box isn't one of your storage locations any more (deleted, or the collection was reset). Make it again to keep track of the cards in it."
+                    else "Keep the cube's cards together: the cube box is a storage location, so every owned card in it says where it is. The pull list fetches the rest from wherever they are now.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Button(onClick = { viewModel.makeBox() }, colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {

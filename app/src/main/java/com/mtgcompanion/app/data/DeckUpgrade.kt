@@ -277,7 +277,7 @@ fun upgradeSummary(swaps: List<UpgradeSwap>, money: (Double) -> String): String 
     val places = swaps.filter { it.add.spare > 0 && it.add.placeKey != null }.mapNotNull { it.add.placeKey }.toSet().size
     val parts = mutableListOf("$n upgrade${if (n == 1) "" else "s"} from your cards")
     if (saved > 0) parts += "${money(saved)} of cards you already own"
-    if (places > 0) parts += "pull from $places place${if (places == 1) "" else "s"}"
+    if (places > 0) parts += "pull from $places location${if (places == 1) "" else "s"}"
     return parts.joinToString(" · ")
 }
 

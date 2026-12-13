@@ -95,7 +95,7 @@ fun sealedPaidUsd(list: List<SealedProduct>): Double = list.sumOf { (it.paidUsd 
 /** A product's line under its name: "×2 · Cupboard, hall · paid $210 each", "×1 · No place yet". */
 fun sealedLine(p: SealedProduct, collections: List<Collection>, money: (Double) -> String): String {
     val places = placesOf(collections)
-    val where = if (p.placeId != null && places.any { it.id == p.placeId }) placePath(places, p.placeId) else "No place yet"
+    val where = if (p.placeId != null && places.any { it.id == p.placeId }) placePath(places, p.placeId) else "No location yet"
     val paid = p.paidUsd?.let { "paid ${money(it)}${if (p.count > 1) " each" else ""}" }.orEmpty()
     return listOf("×${p.count}", where, paid).filter { it.isNotEmpty() }.joinToString(" · ")
 }

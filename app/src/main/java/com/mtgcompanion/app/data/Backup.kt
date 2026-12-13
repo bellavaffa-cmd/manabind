@@ -197,7 +197,7 @@ fun summaryLines(s: BackupSummary): List<String> {
     )
     return listOf(
         "${count(s.decks, "deck", "decks")} · ${count(s.binders, "binder", "binders")}",
-        if (s.places > 0) "${count(s.copies, "copy", "copies")} in ${count(s.places, "place", "places")}" else count(s.copies, "copy", "copies"),
+        if (s.places > 0) "${count(s.copies, "copy", "copies")} in ${count(s.places, "location", "locations")}" else count(s.copies, "copy", "copies"),
         extras.joinToString(" · "),
         kept.joinToString(" · ")
     ).filter { it.isNotEmpty() }

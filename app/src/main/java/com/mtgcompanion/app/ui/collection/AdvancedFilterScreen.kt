@@ -348,8 +348,8 @@ fun AdvancedFilterScreen(
                     Picker(listOf("" to "Any") + CARD_LANGUAGES.map { it to languageName(it) }, a.language, "Language") { a = a.copy(language = it) }
                     Label("Binder")
                     Picker(listOf("" to "Any binder") + binders, a.binder, "Binder") { a = a.copy(binder = it) }
-                    Label("Place")
-                    Picker(listOf("" to "Any place", NO_PLACE to "No place yet") + places, a.place, "Place") { a = a.copy(place = it) }
+                    Label("Location")
+                    Picker(listOf("" to "Any location", NO_PLACE to "No location yet") + places, a.place, "Location") { a = a.copy(place = it) }
                     Label("In a deck")
                     Seg(IN_DECK_OPTIONS.map { it to (IN_DECK_LABELS[it] ?: it) }, a.inDeck) { a = a.copy(inDeck = it) }
                     NumberRow("Copies", a.copiesOp, a.copies, { a = a.copy(copiesOp = it) }) { a = a.copy(copies = it) }

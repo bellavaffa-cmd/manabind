@@ -91,7 +91,7 @@ fun WalkListScreen(onBack: () -> Unit, onScan: () -> Unit) {
         val w = walk
         if (w == null) {
             Box(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
-                Text("Nothing to walk: search or filter a place, or the Storage tab, then choose Walk this list.", color = colors.textMuted)
+                Text("Nothing to walk: search or filter a location, or the Storage tab, then choose Walk this list.", color = colors.textMuted)
             }
             return@Scaffold
         }
@@ -106,10 +106,10 @@ fun WalkListScreen(onBack: () -> Unit, onScan: () -> Unit) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surface).padding(horizontal = 14.dp, vertical = 12.dp)) {
                     Text("$pulled of ${w.list.total} found", fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.weight(1f))
-                    Text("${w.list.places} ${if (w.list.places == 1) "place" else "places"}", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                    Text("${w.list.places} ${if (w.list.places == 1) "location" else "locations"}", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
                 }
             }
-            if (rows.isEmpty()) item { Text("No cards in places match.", color = colors.textMuted) }
+            if (rows.isEmpty()) item { Text("No cards in locations match.", color = colors.textMuted) }
             items(w.list.groups, key = { it.key }) { g ->
                 GroupCard(g.title, metaLine(listOf(g.detail, "${pulledCopies(g.rows, w.ticked)} of ${g.rows.sumOf { it.qty }}")), false) {
                     g.rows.forEach { r -> PullRowLine(r, r.key in w.ticked, r.hint, { toggle(r.key) }) }

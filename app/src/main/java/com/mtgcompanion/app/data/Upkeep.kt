@@ -175,7 +175,7 @@ fun upkeep(
     if (summary.unplaced > 0) {
         items += UpkeepItem(
             UpkeepKind.PUT_AWAY,
-            "${summary.unplaced} ${if (summary.unplaced == 1) "copy has" else "copies have"} no place",
+            "${summary.unplaced} ${if (summary.unplaced == 1) "copy has" else "copies have"} no location",
             unplacedHint(collections, decks, lastImport, now, zone),
             "Put away"
         )

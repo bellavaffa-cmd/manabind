@@ -449,7 +449,7 @@ fun misfits(
         val card = cardOf(c) ?: continue
         if (!fitsPlace(place, card, toUsd, fmt, rate)) {
             val to = placeFor(places.filter { it.id != place.id }, order, card, toUsd = toUsd, fmt = fmt, rate = rate)
-            out += Misfit(c, true, to, null, if (to != null) "Doesn't belong here — belongs in ${to.name}" else "Doesn't belong here — no place fits")
+            out += Misfit(c, true, to, null, if (to != null) "Doesn't belong here — belongs in ${to.name}" else "Doesn't belong here — no location fits")
             continue
         }
         if (place.placeKind == PlaceKind.BINDER || r.sectionsBy == null) continue
@@ -490,7 +490,7 @@ fun copyFitsItsPlace(places: Map<String, StoragePlace>, copy: PlacedCard, card: 
 /** Another place that also takes cards [draft] holds: how many of the cards looked at fit both, and whether it comes first. */
 data class Overlap(val place: StoragePlace, val cards: Int, val comesFirst: Boolean) {
     /** "Also fits Red box (Red box comes first)". */
-    val line: String get() = "Also fits ${place.name} (" + (if (comesFirst) "${place.name} comes first" else "this place comes first") + ")"
+    val line: String get() = "Also fits ${place.name} (" + (if (comesFirst) "${place.name} comes first" else "this location comes first") + ")"
 }
 
 /**

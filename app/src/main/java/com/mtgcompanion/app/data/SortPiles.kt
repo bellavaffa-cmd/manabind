@@ -72,7 +72,7 @@ fun pileTitle(r: PileRule, fmt: (Double) -> String): String = when (r.pileKind) 
 /** Where a pile goes, in words: a place's name, "The box whose rule fits", or "No place · No binder". */
 fun pileGoesTo(r: PileRule, collections: List<Collection>): String {
     if (r.to == BY_RULE) return "The box whose rule fits"
-    return r.to?.let { id -> placesOf(collections).firstOrNull { it.id == id } }?.name ?: "No place · No binder"
+    return r.to?.let { id -> placesOf(collections).firstOrNull { it.id == id } }?.name ?: "No location · No binder"
 }
 
 // ---- What each card is ----
@@ -190,10 +190,10 @@ data class PileDestination(val spot: Spot?, val label: String)
 fun pileDestination(rule: PileRule?, facts: CardFacts, collections: List<Collection>): PileDestination {
     val places = placesOf(collections)
     if (rule?.to == BY_RULE) {
-        val (spot, place) = bestPlaceByRule(places, facts, collections) ?: return PileDestination(null, "No place yet")
+        val (spot, place) = bestPlaceByRule(places, facts, collections) ?: return PileDestination(null, "No location yet")
         return PileDestination(spot, listOfNotNull(placePath(places, place.id), spot.section).joinToString(" › "))
     }
-    val place = rule?.to?.let { id -> places.firstOrNull { it.id == id } } ?: return PileDestination(null, "No place yet")
+    val place = rule?.to?.let { id -> places.firstOrNull { it.id == id } } ?: return PileDestination(null, "No location yet")
     val spot = suggestSpot(place, facts, collections).first
     return PileDestination(spot, listOfNotNull(placePath(places, place.id), spot.section).joinToString(" › "))
 }

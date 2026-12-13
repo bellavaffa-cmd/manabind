@@ -36,13 +36,13 @@ val TOUR_STEPS = listOf(
     TourStep(
         TourTarget.SEARCH,
         "One search",
-        "It searches the tab you're on. Search everywhere, at the bottom, finds your cards, places and decks at once.",
+        "It searches the tab you're on. Search everywhere, at the bottom, finds your cards, locations and decks at once.",
         TourCta("Try it", TourAction.FIND)
     ),
     TourStep(
         TourTarget.CARDS,
         "Every card says where it is",
-        "Each card shows its box, deck or who borrowed it. No place yet puts it away. Group by set, binder or place, or show only what's lent out, for sale or graded."
+        "Each card shows its box, deck or who borrowed it. No location yet puts it away. Group by set, binder or location, or show only what's lent out, for sale or graded."
     ),
     TourStep(
         TourTarget.HEADER,

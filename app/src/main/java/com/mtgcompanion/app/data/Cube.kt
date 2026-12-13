@@ -646,7 +646,7 @@ fun cubeStatus(cube: Deck, collections: List<Collection>): List<CubeCardStatus> 
         val loose = copies - placed
         if (loose > 0) {
             h.elsewhere += loose
-            val label = "No place (${c.shownName})"
+            val label = "No location (${c.shownName})"
             h.where[label] = (h.where[label] ?: 0) + loose
         }
     }

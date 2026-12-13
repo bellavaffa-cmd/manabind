@@ -104,7 +104,7 @@ private fun elsewhere(collections: List<Collection>, decks: List<Deck>, scope: C
         for (c in cardsIn(collections, scope.placeId)) {
             if (!isCard(scan, c.entry.scryfallId, c.entry.name) || sameSection(c.line.section, scope.section)) continue
             if (scan.foil != null && c.line.isFoil != scan.foil) continue
-            val label = c.line.section?.let { "should be in $it" } ?: "listed in ${byId[scope.placeId]?.name ?: "this place"}, no section"
+            val label = c.line.section?.let { "should be in $it" } ?: "listed in ${byId[scope.placeId]?.name ?: "this location"}, no section"
             return CheckLine(scan, CheckKind.SECTION, label)
         }
     }
@@ -116,7 +116,7 @@ private fun elsewhere(collections: List<Collection>, decks: List<Deck>, scope: C
             if (!isCard(scan, e.scryfallId, e.name)) continue
             val (plain, foil) = unplacedCopies(knownOnlyLines(e, known))
             val free = when (scan.foil) { true -> foil; false -> plain; null -> plain + foil }
-            if (free > 0) return CheckLine(scan, CheckKind.UNPLACED, "no place yet")
+            if (free > 0) return CheckLine(scan, CheckKind.UNPLACED, "no location yet")
         }
     }
     // Another place.

@@ -515,7 +515,7 @@ fun filterChips(
     CARD_CONDITIONS.filter { it in a.conditions }.forEach { add("condition:$it", CONDITION_LABELS[it] ?: it) }
     if (a.language.isNotEmpty()) add("language", languageName(a.language))
     if (a.binder.isNotEmpty()) add("binder", binderName(a.binder) ?: "Binder")
-    if (a.place.isNotEmpty()) add("place", if (a.place == NO_PLACE) "No place yet" else placeName(a.place) ?: "Place")
+    if (a.place.isNotEmpty()) add("place", if (a.place == NO_PLACE) "No location yet" else placeName(a.place) ?: "Location")
     if (a.inDeck == "yes") add("inDeck", "In a deck")
     if (a.inDeck == "no") add("inDeck", "Not in a deck")
     num("copies", "Copies", a.copiesOp, a.copies)

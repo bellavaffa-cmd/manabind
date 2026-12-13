@@ -135,7 +135,7 @@ object UpkeepReminder {
             description = "Once a week, what's worth doing to keep your storage tidy"
         })
         val title = upkeepHeadline(report.items.size)
-        val body = "${report.percent}% of copies have a place · " + report.items.take(3).joinToString(" · ") { it.title }
+        val body = "${report.percent}% of copies have a location · " + report.items.take(3).joinToString(" · ") { it.title }
         val intent = Intent(context, MainActivity::class.java)
             .putExtra(PushNotifications.EXTRA_OPEN, "upkeep")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

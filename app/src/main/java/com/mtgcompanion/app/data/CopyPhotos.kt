@@ -67,7 +67,7 @@ fun copiesOfCard(collections: List<Collection>, name: String): List<CopyRef> {
                 add(line.placeId, copySpotLabel(places.getValue(line.placeId), line))
                 left--
             }
-            repeat(left.coerceAtLeast(0)) { add(null, "No place yet") }
+            repeat(left.coerceAtLeast(0)) { add(null, "No location yet") }
         }
     }
     return out

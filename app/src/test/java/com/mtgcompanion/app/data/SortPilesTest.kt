@@ -95,9 +95,9 @@ class SortPilesTest {
     fun whereAPilesCardsGo() {
         val bolt = CardFacts("Lightning Bolt", listOf("R"), "Instant")
         assertEquals(PileDestination(Spot("red", "Red"), "Red box › Red"), pileDestination(rules[1], bolt, cols))
-        assertEquals(PileDestination(null, "No place yet"), pileDestination(rules[1], CardFacts("Island", emptyList(), "Basic Land — Island"), cols))
+        assertEquals(PileDestination(null, "No location yet"), pileDestination(rules[1], CardFacts("Island", emptyList(), "Basic Land — Island"), cols))
         assertEquals(PileDestination(Spot("rares", page = 1, slot = 1), "Rares binder"), pileDestination(rules[0], bolt, cols))
-        assertEquals(PileDestination(null, "No place yet"), pileDestination(rules[3], bolt, cols))
+        assertEquals(PileDestination(null, "No location yet"), pileDestination(rules[3], bolt, cols))
     }
 
     @Test
@@ -109,7 +109,7 @@ class SortPilesTest {
         val filed = fileEveryPile(cols, session)
         assertEquals(4, filed.added)
         assertEquals(
-            listOf("The One Ring → Rares binder", "Lightning Bolt → Red box › Red", "Goblin Matron → No place yet", "The One Ring → Rares binder"),
+            listOf("The One Ring → Rares binder", "Lightning Bolt → Red box › Red", "Goblin Matron → No location yet", "The One Ring → Rares binder"),
             filed.steps.map { "${it.scan.name} → ${it.to}" }
         )
         val pile = filed.collections.first { it.isUnsorted }

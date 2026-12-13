@@ -683,7 +683,7 @@ fun CollectionsScreen(
 
     puttingAway?.let { card ->
         val none = chipIndex[card.scryfallId].orEmpty().firstOrNull { it.kind == LocationKind.NONE }?.qty ?: 1
-        PlacePickerDialog("Give ${card.name} a place", places, onDismiss = { puttingAway = null }) { placeId ->
+        PlacePickerDialog("Give ${card.name} a location", places, onDismiss = { puttingAway = null }) { placeId ->
             puttingAway = null
             val facts = viewModel.placeFacts(card.scryfallId, card.name)
             places.firstOrNull { it.id == placeId }?.let { place ->
@@ -767,7 +767,7 @@ private fun CollectionSearchBar(
     val hint = when (tab) {
         CollectionTab.CARDS -> "Search your cards, e.g. ramp"
         CollectionTab.BINDERS -> "Search binders and goals"
-        CollectionTab.STORAGE -> "Search your places and the cards in them"
+        CollectionTab.STORAGE -> "Search your locations and the cards in them"
         CollectionTab.WISHLIST -> "Search your wishlist"
     }
     OutlinedTextField(
@@ -838,7 +838,7 @@ internal fun SearchEverywhereRow(query: String, onClick: () -> Unit) {
         Icon(Icons.Filled.TravelExplore, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
             Text("Search everywhere for “${query.trim()}”", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("Your cards, places and decks", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
+            Text("Your cards, locations and decks", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.textDim)
     }

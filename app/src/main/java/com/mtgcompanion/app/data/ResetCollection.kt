@@ -24,11 +24,11 @@ import java.util.Locale
 enum class ResetScope(val title: String, val detail: String) {
     CARDS(
         "Cards only",
-        "Empties every binder and No binder. Your binders, storage places, Wishlist, decks, cubes, sealed product, graded cards, gear, loans, goals and what the scanner learned stay."
+        "Empties every binder and No binder. Your binders, storage locations, Wishlist, decks, cubes, sealed product, graded cards, gear, loans, goals and what the scanner learned stay."
     ),
     COLLECTION(
         "Collection",
-        "Every card and binder, storage places, sealed product, graded cards, gear, loans, goals, what the scanner learned from your corrections, and your copies’ photos and history. No binder and the Wishlist stay, empty. Decks, cubes and card prices stay."
+        "Every card and binder, storage locations, sealed product, graded cards, gear, loans, goals, what the scanner learned from your corrections, and your copies’ photos and history. No binder and the Wishlist stay, empty. Decks, cubes and card prices stay."
     ),
     EVERYTHING(
         "Everything",
@@ -110,7 +110,7 @@ fun resetCountsText(c: ResetCounts): String {
     val parts = listOf(
         cards,
         if (c.wishlistCards > 0) count(c.wishlistCards, "wishlist card", "wishlist cards") else "",
-        if (c.places > 0) count(c.places, "place", "places") else "",
+        if (c.places > 0) count(c.places, "location", "locations") else "",
         if (c.sealed > 0) "${number(c.sealed)} sealed" else "",
         if (c.graded > 0) "${number(c.graded)} graded" else "",
         if (c.gear > 0) count(c.gear, "piece of gear", "pieces of gear") else "",

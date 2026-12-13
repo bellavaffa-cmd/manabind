@@ -33,7 +33,7 @@ class CopyPhotosTest {
     fun everyCopyOneByOne() {
         val copies = copiesOfCard(cols, "opt")
         assertEquals(listOf("opt||1", "opt||2", "opt|foil|1", "opt||3"), copies.map { it.key })
-        assertEquals(listOf("Red box › Blue", "No place yet", "Rares binder p2 s1", "No place yet"), copies.map { it.where })
+        assertEquals(listOf("Red box › Blue", "No location yet", "Rares binder p2 s1", "No location yet"), copies.map { it.where })
         assertEquals(listOf("red", null, "rares", null), copies.map { it.placeId })
         assertEquals(listOf(UNSORTED_COLLECTION_ID, UNSORTED_COLLECTION_ID, UNSORTED_COLLECTION_ID, "stuff"), copies.map { it.collectionId })
         assertEquals("LP", copies[0].condition)

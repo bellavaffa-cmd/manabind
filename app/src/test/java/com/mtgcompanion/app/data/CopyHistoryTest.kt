@@ -21,10 +21,10 @@ class CopyHistoryTest {
     fun theWordsForEachMove() {
         assertEquals("Added to your collection | from a trade with Priya | ", words(addedMove(now, ring, 1, null, "from a trade with Priya")))
         assertEquals("Added to your collection ×2 | into Red box · Booster box, Duskmourn | red", words(addedMove(now, ring, 2, red, "Booster box, Duskmourn")))
-        assertEquals("Put away in Red box | from no place, by scanning | red", words(putAwayMove(now, ring, 1, red, null, "by scanning")))
+        assertEquals("Put away in Red box | from no location, by scanning | red", words(putAwayMove(now, ring, 1, red, null, "by scanning")))
         assertEquals("Put away in Red box | from Unsorted | red", words(putAwayMove(now, ring, 1, red, MoveSpot("", "Unsorted"))))
         assertEquals("Moved to Rares binder | from Red box | red,rares", words(movedMove(now, ring, 1, red, rares)))
-        assertEquals("Taken off its place ×3 | from Red box | red", words(movedMove(now, ring, 3, red, null)))
+        assertEquals("Taken off its location ×3 | from Red box | red", words(movedMove(now, ring, 3, red, null)))
         assertEquals("Pulled into Atraxa deck | from Red box › Colourless | red", words(pulledMove(now, ring, 1, "Atraxa", MoveSpot("red", "Red box › Colourless"))))
         assertEquals("Put back in Red box | from Atraxa deck | red", words(putBackMove(now, ring, 1, "Atraxa", red)))
         assertEquals("Taken out of Atraxa deck | from Atraxa deck | ", words(putBackMove(now, ring, 1, "Atraxa", null)))

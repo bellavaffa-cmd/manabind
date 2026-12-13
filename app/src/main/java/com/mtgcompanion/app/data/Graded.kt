@@ -91,7 +91,7 @@ fun rawSources(collections: List<Collection>, name: String): List<RawSource> {
                 if (n <= 0) continue
                 out += RawSource(
                     "${c.id}|${e.scryfallId}|none|${if (foil) "f" else ""}",
-                    listOf("No place yet (${c.name})", if (foil) "foil" else "").filter { it.isNotEmpty() }.joinToString(" · "),
+                    listOf("No location yet (${c.name})", if (foil) "foil" else "").filter { it.isNotEmpty() }.joinToString(" · "),
                     c.id, e.scryfallId, e.name, e.imageUrl, foil, null, n
                 )
             }
@@ -176,7 +176,7 @@ data class GradedLine(val id: String, val title: String, val detail: String, val
 /** Where a slab is, as its page says it: "Safe, study › Slabs" — the place's path, then its section. */
 fun gradedWhereLabel(collections: List<Collection>, placeId: String?, section: String?): String {
     val places = placesOf(collections)
-    val place = placeId?.let { id -> places.firstOrNull { it.id == id } } ?: return "No place yet"
+    val place = placeId?.let { id -> places.firstOrNull { it.id == id } } ?: return "No location yet"
     return (parentsOf(places, place.id) + place).joinToString(" › ") { it.name } + (section?.let { " › $it" } ?: "")
 }
 

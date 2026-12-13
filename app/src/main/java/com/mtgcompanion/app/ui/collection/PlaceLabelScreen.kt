@@ -139,7 +139,7 @@ fun PlaceLabelScreen(
     ) { padding ->
         if (printed.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
-                Text(if (all) "No places yet: make one on the Storage page." else "This place isn't here any more.", color = colors.textMuted)
+                Text(if (all) "No locations yet: make one on the Storage page." else "This location isn't here any more.", color = colors.textMuted)
             }
             return@Scaffold
         }
@@ -166,7 +166,7 @@ fun PlaceLabelScreen(
                         PillChip("Card count", show.count, { show = show.copy(count = !show.count) })
                     }
                     Text(
-                        "The code only names the place, so the label stays right as cards come and go.",
+                        "The code only names the location, so the label stays right as cards come and go.",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted,
                         modifier = Modifier.padding(top = 4.dp)

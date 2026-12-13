@@ -663,12 +663,12 @@ fun ScanScreen(
                 if (putAwayPlace != null) {
                     PutAwayTarget(putAwayPlace.name, onClick = { choosingPlace = true }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                 } else if (putAwayTarget == PUT_AWAY_BY_RULE) {
-                    PutAwayTarget("the place whose rules fit", onClick = { choosingPlace = true }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+                    PutAwayTarget("the location whose rules fit", onClick = { choosingPlace = true }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                 } else if (check != null) {
                     val c = check
-                    val what = when (checkPlace?.placeKind) { PlaceKind.BINDER -> "binder"; PlaceKind.BOX -> "box"; else -> "place" }
+                    val what = when (checkPlace?.placeKind) { PlaceKind.BINDER -> "binder"; PlaceKind.BOX -> "box"; else -> "location" }
                     CheckTarget(
-                        "Checking: " + listOfNotNull(checkPlace?.let { placePath(placesOf(collections), it.id) } ?: "a place", c?.section).joinToString(" › "),
+                        "Checking: " + listOfNotNull(checkPlace?.let { placePath(placesOf(collections), it.id) } ?: "a location", c?.section).joinToString(" › "),
                         wholeLabel = if (c?.section != null) "Whole $what" else null,
                         onWhole = viewModel::checkWholePlace,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
@@ -898,7 +898,7 @@ fun ScanScreen(
             val auto = canLetAppChoose(placesOf(collections))
             PlacePromptPanel(
                 "Put cards away",
-                "Pick the box or binder, and each card you scan goes straight in." + if (auto) " Or let the app choose: each card goes to the first place whose rules fit it (Storage › Rule order)." else "",
+                "Pick the box or binder, and each card you scan goes straight in." + if (auto) " Or let the app choose: each card goes to the first location whose rules fit it (Storage › Rule order)." else "",
                 onPick = { choosingPlace = true },
                 onAuto = if (auto) ({ viewModel.setPutAwayTarget(PUT_AWAY_BY_RULE) }) else null,
                 modifier = Modifier.align(Alignment.BottomCenter)
@@ -906,7 +906,7 @@ fun ScanScreen(
         }
         if (mode == ScannerMode.CHECK && check == null) {
             PlacePromptPanel(
-                "Check a place",
+                "Check a location",
                 "Scan everything in it, one card at a time: you'll see what's missing and what doesn't belong.",
                 onPick = { choosingCheck = true },
                 onAuto = null,
@@ -1012,7 +1012,7 @@ fun ScanScreen(
     }
 
     if (choosingCheck) {
-        PlacePickerDialog("Check which place?", placesOf(collections), onDismiss = { choosingCheck = false }) { id ->
+        PlacePickerDialog("Check which location?", placesOf(collections), onDismiss = { choosingCheck = false }) { id ->
             choosingCheck = false
             viewModel.chooseCheck(id)
         }

@@ -241,7 +241,7 @@ fun StorageTab(
                         listOf(
                             (if (n > 0) "Upkeep · $n" else "Upkeep") to onOpenUpkeep,
                             "Set up storage" to onSetUp,
-                            "Value by place" to onOpenValue,
+                            "Value by location" to onOpenValue,
                             "Space" to onOpenSpace,
                             "To sell" to onOpenSell,
                             "Sort a new pile" to onSortPile,
@@ -271,12 +271,12 @@ fun StorageTab(
                 }
             }
             if (matching.isEmpty()) item(key = "matches-none") {
-                Text("No cards in your places match.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                Text("No cards in your locations match.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
             } else copyGroupItems(copiesByPlace(matching, places), places, showAllRows, { showAllRows = true }, onOpenCard, onOpenPlaceAt, "match:")
         }
         item(key = "places-head") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("Your places", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary, modifier = Modifier.weight(1f).a11yHeading())
+                Text("Your locations", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary, modifier = Modifier.weight(1f).a11yHeading())
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -287,7 +287,7 @@ fun StorageTab(
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, tint = colors.accentLight, modifier = Modifier.size(18.dp))
-                    Text("New place", style = MaterialTheme.typography.labelLarge, color = colors.accentLight, modifier = Modifier.padding(start = 4.dp))
+                    Text("New location", style = MaterialTheme.typography.labelLarge, color = colors.accentLight, modifier = Modifier.padding(start = 4.dp))
                 }
             }
         }
@@ -295,10 +295,10 @@ fun StorageTab(
             item {
                 EmptyPrompt(
                     Icons.Filled.Inventory2,
-                    "No places yet. Say roughly what you keep your cards in — binders, boxes, a shelf — and the app makes the places, their labels, and keeps track of where each copy is.",
+                    "No locations yet. Say roughly what you keep your cards in — binders, boxes, a shelf — and the app makes the locations, their labels, and keeps track of where each copy is.",
                     actions = listOf(
                         EmptyAction("Get started", Icons.Filled.Inventory2, onSetUp),
-                        EmptyAction("New place", Icons.Filled.Add) { editing = true }
+                        EmptyAction("New location", Icons.Filled.Add) { editing = true }
                     ),
                     art = EmptyArt.storage
                 )
@@ -307,7 +307,7 @@ fun StorageTab(
         if (q.isNotEmpty()) {
             // Searching: every place whose name has it, flat, with where it sits.
             val found = placeTree(places).filter { it.place.name.contains(q, ignoreCase = true) }
-            if (found.isEmpty() && places.isNotEmpty()) item { Text("No places match \"$q\".", style = MaterialTheme.typography.bodySmall, color = colors.textMuted) }
+            if (found.isEmpty() && places.isNotEmpty()) item { Text("No locations match \"$q\".", style = MaterialTheme.typography.bodySmall, color = colors.textMuted) }
             items(found, key = { "found:" + it.place.id }) { node ->
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surface).padding(horizontal = 14.dp, vertical = 12.dp)) {
                     PlaceRow(placeIcon(node.place.placeKind), node.place.name, detail(node.place, true), count(copiesWithin(summary, places, node.place.id)), gold = node.depth > 0, onClick = { onOpenPlace(node.place.id) })
@@ -326,7 +326,7 @@ fun StorageTab(
                     icon = placeIcon(top.placeKind),
                     name = top.name,
                     detail = detail(top, kids == 0),
-                    trailing = if (kids > 0) "$kids ${if (kids == 1) "place" else "places"}" else count(copiesWithin(summary, places, top.id)),
+                    trailing = if (kids > 0) "$kids ${if (kids == 1) "location" else "locations"}" else count(copiesWithin(summary, places, top.id)),
                     gold = false,
                     onClick = { onOpenPlace(top.id) }
                 )
@@ -397,7 +397,7 @@ fun StorageTab(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(colors.surface).padding(14.dp)
                 ) {
                     Text(
-                        "${count(summary.placed)} of ${count(summary.total)} ${if (summary.total == 1) "copy has" else "copies have"} a place",
+                        "${count(summary.placed)} of ${count(summary.total)} ${if (summary.total == 1) "copy has" else "copies have"} a location",
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary
                     )
@@ -406,7 +406,7 @@ fun StorageTab(
                     }
                     if (summary.unplaced > 0) {
                         Text(
-                            "${count(summary.unplaced)} without a place · Put them away",
+                            "${count(summary.unplaced)} without a location · Put them away",
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.accentLight,
                             modifier = Modifier
@@ -469,7 +469,7 @@ fun PlacePickerDialog(title: String, places: List<StoragePlace>, onDismiss: () -
         title = { Text(title, color = colors.accentLight, style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (places.isEmpty()) Text("No places yet — make one on the Collection's Storage tab.", color = colors.textMuted)
+                if (places.isEmpty()) Text("No locations yet — make one on the Collection's Storage tab.", color = colors.textMuted)
                 placeTree(places).forEach { node ->
                     Box(Modifier.padding(start = (20 * node.depth).dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).padding(vertical = 4.dp)) {
                         PlaceRow(placeIcon(node.place.placeKind), node.place.name, placeSubtitle(node.place), "", gold = true, onClick = { onPick(node.place.id) })
@@ -597,7 +597,7 @@ fun PlaceDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = colors.surface,
-        title = { Text(if (place == null) "New place" else "Change place", color = colors.accentLight, style = MaterialTheme.typography.titleMedium) },
+        title = { Text(if (place == null) "New location" else "Change location", color = colors.accentLight, style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
@@ -685,7 +685,7 @@ fun PlaceDialog(
         },
         confirmButton = {
             Button(onClick = save, enabled = name.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
-                Text(if (place == null) "Make place" else "Save")
+                Text(if (place == null) "Make location" else "Save")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = colors.textMuted) } }

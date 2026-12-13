@@ -61,7 +61,7 @@ class ValueByPlaceTest {
             listOf(
                 "Lightning Bolt ×2 · Shelf › Red box · Red · 1.5",
                 "Lightning Bolt foil ×1 · Rares binder · Page 1, slot 2 · 12.25",
-                "Opt ×2 · No place yet · 0.1",
+                "Opt ×2 · No location yet · 0.1",
                 "Mystery, the \"Card\" ×1 · Rares binder · Page 1, slot 1 · -",
                 "Sol Ring ×1 · Deck boxes › Atraxa · 2",
                 "Sol Ring ×1 · Lent out › Sam · 2",
@@ -81,7 +81,7 @@ class ValueByPlaceTest {
                 "Red box (Shelf) 3.00 ×2",
                 "Lent out () 2.10 ×2",
                 "Deck boxes () 2.00 ×1",
-                "No place yet () 0.20 ×2"
+                "No location yet () 0.20 ×2"
             ),
             v.groups.map { "${it.label} (${it.detail}) ${f(it.usd)} ×${it.copies}" }
         )
@@ -97,7 +97,7 @@ class ValueByPlaceTest {
                 "Sol Ring,CMM,410,Normal,,,1,Deck boxes › Atraxa,,1.60,1.60",
                 "Opt,XLN,65,Normal,,,1,Lent out › Sam,,0.08,0.08",
                 "Sol Ring,CMM,410,Normal,,,1,Lent out › Sam,,1.60,1.60",
-                "Opt,XLN,65,Normal,,,2,No place yet,,0.08,0.16",
+                "Opt,XLN,65,Normal,,,2,No location yet,,0.08,0.16",
                 "\"Mystery, the \"\"Card\"\"\",,,Normal,,,1,Rares binder,\"Page 1, slot 1\",,",
                 "Lightning Bolt,M10,146,Foil,Near Mint,Japanese,1,Rares binder,\"Page 1, slot 2\",9.80,9.80",
                 "Lightning Bolt,M10,146,Normal,Near Mint,Japanese,2,Shelf › Red box,Red,1.20,2.40"

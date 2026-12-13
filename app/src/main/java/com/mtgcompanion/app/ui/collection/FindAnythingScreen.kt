@@ -118,7 +118,7 @@ fun FindAnythingScreen(
             ) {
                 Icon(Icons.Filled.Search, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(20.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Text("Find a card, a place or a deck", style = MaterialTheme.typography.bodyLarge, color = colors.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (query.isEmpty()) Text("Find a card, a location or a deck", style = MaterialTheme.typography.bodyLarge, color = colors.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -151,7 +151,7 @@ fun FindAnythingScreen(
                     }
                 }
                 if (result.places.isNotEmpty()) {
-                    item(key = "h-places") { SectionLabel("Places") }
+                    item(key = "h-places") { SectionLabel("Locations") }
                     items(result.places, key = { "p-" + it.id }) { p -> ResultRow(p.name, p.line) { onOpenPlace(p.id) } }
                 }
                 if (result.decksUsing.isNotEmpty()) {

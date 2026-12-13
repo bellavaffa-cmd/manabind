@@ -58,7 +58,7 @@ fun PutAwayTarget(name: String, onClick: () -> Unit, modifier: Modifier = Modifi
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        Icon(Icons.Filled.ExpandMore, contentDescription = "Change the place", tint = colors.onAccent)
+        Icon(Icons.Filled.ExpandMore, contentDescription = "Change the location", tint = colors.onAccent)
     }
 }
 
@@ -138,7 +138,7 @@ fun PutAwayPanel(
         }
         val last = session.firstOrNull()
         if (last == null) {
-            Text("Scan a card and it's put away here — given its place, moved from another, or added to your collection.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+            Text("Scan a card and it's put away here — given its location, moved from another, or added to your collection.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
             return@Column
         }
         Row(

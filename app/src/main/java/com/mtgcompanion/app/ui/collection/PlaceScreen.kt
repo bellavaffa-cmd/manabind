@@ -261,7 +261,7 @@ fun PlaceScreen(
                     Column {
                         val parents = place?.let { p -> parentsOf(places, p.id).joinToString(" › ") { it.name } }.orEmpty()
                         if (parents.isNotEmpty()) Text(parents, style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(place?.name ?: "Place", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(place?.name ?: "Location", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 },
                 navigationIcon = { BackButton(onClick = onBack) },
@@ -270,12 +270,12 @@ fun PlaceScreen(
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreHoriz, contentDescription = "More", tint = colors.textPrimary) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = colors.surface) {
                             DropdownMenuItem(
-                                text = { Text("Change place", color = colors.textPrimary) },
+                                text = { Text("Change location", color = colors.textPrimary) },
                                 leadingIcon = { Icon(Icons.Filled.Edit, null, tint = colors.textMuted) },
                                 onClick = { menu = false; editing = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("New place inside", color = colors.textPrimary) },
+                                text = { Text("New location inside", color = colors.textPrimary) },
                                 leadingIcon = { Icon(Icons.Filled.Add, null, tint = colors.textMuted) },
                                 onClick = { menu = false; adding = true }
                             )
@@ -300,7 +300,7 @@ fun PlaceScreen(
                                 onClick = { menu = false; onLend(place.id) }
                             )
                             DropdownMenuItem(
-                                text = { Text("Delete place", color = colors.error) },
+                                text = { Text("Delete location", color = colors.error) },
                                 leadingIcon = { Icon(Icons.Filled.Delete, null, tint = colors.error) },
                                 onClick = { menu = false; deleting = true }
                             )
@@ -313,7 +313,7 @@ fun PlaceScreen(
     ) { padding ->
         if (place == null) {
             Box(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
-                Text("This place isn't here any more.", color = colors.textMuted)
+                Text("This location isn't here any more.", color = colors.textMuted)
             }
             return@Scaffold
         }
@@ -334,7 +334,7 @@ fun PlaceScreen(
         val third = when {
             binder != null -> binder.first.size to if (binder.first.size == 1) "page" else "pages"
             place.placeKind == PlaceKind.BOX || place.sections.orEmpty().isNotEmpty() -> allSections.count { it.name != null } to "sections"
-            else -> inside.size to if (inside.size == 1) "place inside" else "places inside"
+            else -> inside.size to if (inside.size == 1) "location inside" else "locations inside"
         }
         // Opened at a section (a card row's chip): scrolled down to it once the list is laid out.
         val sectionKey = startSection?.let { "section:$it" }
@@ -445,7 +445,7 @@ fun PlaceScreen(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surface2).clickable { reviewing = true }.padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     val n = found.sumOf { it.card.line.qty }
-                    Text("$n ${if (n == 1) "card doesn't" else "cards don't"} fit this place's rules", style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary, modifier = Modifier.weight(1f))
+                    Text("$n ${if (n == 1) "card doesn't" else "cards don't"} fit this location's rules", style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary, modifier = Modifier.weight(1f))
                     Text("Review", style = MaterialTheme.typography.labelLarge, color = colors.accent)
                 }
             }
@@ -596,7 +596,7 @@ fun PlaceScreen(
     }
     if (place != null && choosingCheck) {
         val going = CheckSessions.load(place.id)
-        val what = when (place.placeKind) { PlaceKind.BINDER -> "binder"; PlaceKind.BOX -> "box"; else -> "place" }
+        val what = when (place.placeKind) { PlaceKind.BINDER -> "binder"; PlaceKind.BOX -> "box"; else -> "location" }
         val names = sectionsOf(place, cards).mapNotNull { it.name }
         val start = { section: String? ->
             choosingCheck = false
@@ -766,7 +766,7 @@ fun PlaceScreen(
             text = {
                 Text(
                     (if (here > 0) "Its $here ${if (here == 1) "copy stays" else "copies stay"} here as one list" else "It becomes one list") +
-                        ", and new cards go in without a section. You can add sections again under Change place. Here and on your other devices.",
+                        ", and new cards go in without a section. You can add sections again under Change location. Here and on your other devices.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted
                 )
@@ -787,14 +787,14 @@ fun PlaceScreen(
             title = { Text("Delete “${place.name}”?", color = colors.accentLight) },
             text = {
                 Text(
-                    (if (here > 0) "Its $here copies stay in your collection with no place" else "Its cards stay in your collection") +
-                        (if (inside.isNotEmpty()) ", and the places inside it move up a level" else "") + ". Here and on your other devices.",
+                    (if (here > 0) "Its $here copies stay in your collection with no location" else "Its cards stay in your collection") +
+                        (if (inside.isNotEmpty()) ", and the locations inside it move up a level" else "") + ". Here and on your other devices.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted
                 )
             },
             confirmButton = {
-                TextButton(onClick = { deleting = false; onChange { deletePlace(it, place.id) }; onBack() }) { Text("Delete place", color = colors.error) }
+                TextButton(onClick = { deleting = false; onChange { deletePlace(it, place.id) }; onBack() }) { Text("Delete location", color = colors.error) }
             },
             dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel", color = colors.textMuted) } }
         )
@@ -868,8 +868,8 @@ private fun ViewChip(label: String, on: Boolean, onClick: () -> Unit) {
 internal fun placeImportNote(c: com.mtgcompanion.app.data.PlaceImportCounts, place: String): String {
     val parts = listOfNotNull(
         if (c.added > 0) "${c.added} added" else null,
-        if (c.placed > 0) "${c.placed} you had with no place given this one" else null,
-        if (c.moved > 0) "${c.moved} moved here from other places" else null,
+        if (c.placed > 0) "${c.placed} you had with no location given this one" else null,
+        if (c.moved > 0) "${c.moved} moved here from other locations" else null,
         if (c.alreadyHere > 0) "${c.alreadyHere} already here" else null
     )
     val n = c.total

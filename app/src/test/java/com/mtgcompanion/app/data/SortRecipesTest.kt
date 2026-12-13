@@ -340,7 +340,7 @@ class SortRecipesTest {
         val scans = listOf(scan("s1", "Grim Cellar", "dsk"), scan("s2", "Steam Vents"))
         assertEquals(listOf("dsk", null), scans.map { binderFiledInto(recipe, it) })
         var filed = fileRecipe(cols, recipe, d, scans)
-        assertEquals(listOf("Grim Cellar → Duskmourn", "Steam Vents → No place yet"), filed.steps.map { "${it.scan.name} → ${it.to}" })
+        assertEquals(listOf("Grim Cellar → Duskmourn", "Steam Vents → No location yet"), filed.steps.map { "${it.scan.name} → ${it.to}" })
         recipe = withGoTo(recipe, "S:GOALS", "box")
         assertNull(binderFiledInto(recipe, scans[0]))
         filed = fileRecipe(cols, recipe, d, scans)
@@ -385,7 +385,7 @@ class SortRecipesTest {
         val filed = fileRecipe(cols, recipe, d, scans)
         assertEquals(4, filed.added)
         assertEquals(
-            listOf("Shock → Red box › Red", "Goblin Chieftain → No place yet", "Unholy Annex → Duskmourn", "Lightning Bolt → Trade binder"),
+            listOf("Shock → Red box › Red", "Goblin Chieftain → No location yet", "Unholy Annex → Duskmourn", "Lightning Bolt → Trade binder"),
             filed.steps.map { "${it.scan.name} → ${it.to}" }
         )
         val entries = filed.collections.first { it.isUnsorted }.entries
