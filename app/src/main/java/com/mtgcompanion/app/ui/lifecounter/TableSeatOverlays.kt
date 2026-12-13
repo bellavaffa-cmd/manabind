@@ -110,9 +110,9 @@ internal fun CommanderPickOverlay(
 }
 
 /**
- * "This is me": marks a seat as the table owner's, for playing without a phone of their own, and
- * picks the deck their games there are saved to. A seat someone joins from a phone saves its games
- * from that phone instead.
+ * "This is me": marks a seat as the table owner's, for playing on their own phone as the table, and
+ * picks the deck their games there are saved to (or none). Signed in, the owner's profile takes the
+ * seat as well. A seat someone else joins from a phone saves its games from that phone instead.
  */
 @Composable
 internal fun MeSeatOverlay(
@@ -120,20 +120,32 @@ internal fun MeSeatOverlay(
     decks: List<Deck>,
     currentDeckId: String?,
     isMe: Boolean,
-    onPick: (deckId: String) -> Unit,
+    signedIn: Boolean,
+    onPick: (deckId: String?) -> Unit,
     onNotMe: () -> Unit,
     onDismiss: () -> Unit
 ) {
     TableOverlay(title = "Your seat · deck", onClose = onDismiss) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             TableLabel(
-                "Each game at this seat is saved to the deck you pick. If you join the seat from your phone, the phone saves it instead.",
+                if (signedIn) "You sit here with your profile, and each game is saved to the deck you pick." else "Each game at this seat is saved to the deck you pick. Sign in (Settings) to sit here with your profile too.",
                 18.sp,
                 color = TableColors.TextMuted,
                 modifier = Modifier.padding(bottom = 10.dp)
             )
             if (isMe) {
                 TableLabel("Not me", 22.sp, color = TableColors.Yellow, modifier = Modifier.clickable(onClick = onNotMe).padding(vertical = 8.dp))
+            }
+            if (signedIn) {
+                val picked = isMe && currentDeckId == null
+                TableLabel(
+                    "Sit here · no deck",
+                    22.sp,
+                    color = if (picked) Color.Black else Color.White,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp))
+                        .background(if (picked) TableColors.Yellow else TableColors.Surface)
+                        .clickable { onPick(null) }.padding(horizontal = 12.dp, vertical = 14.dp)
+                )
             }
             if (decks.isEmpty()) TableLabel("You have no decks yet.", 22.sp, color = TableColors.TextMuted, modifier = Modifier.padding(top = 10.dp))
             LazyColumn {

@@ -431,7 +431,7 @@ class LifeCounterViewModel(
             winnerSeat = winnerSeat,
             players = players.map { p ->
                 TableGamePlayer(
-                    p.id, p.displayName, p.commander, p.lossReason(settings.autoKill)?.name, me = p.id == settings.meSeat && p.linked == null,
+                    p.id, p.displayName, p.commander, p.lossReason(settings.autoKill)?.name, me = p.id == settings.meSeat && runsHere(p),
                     mulligans = p.mulligans, colorIndex = p.colorIndex
                 )
             },
@@ -441,7 +441,7 @@ class LifeCounterViewModel(
             settingsRepository.updateTableGames { withTableGame(it, game) }
             val deckId = settings.meDeckId ?: return@launch
             val deckRepository = deckRepository ?: return@launch
-            val seatLinked = players.firstOrNull { it.id == settings.meSeat }?.linked != null
+            val seatLinked = players.firstOrNull { it.id == settings.meSeat }?.let { !runsHere(it) } ?: false
             val result = meResultOf(game, settings.meSeat, seatLinked) ?: return@launch
             if (decks.value.none { it.id == deckId }) return@launch
             deckRepository.removeGameResult(deckId, result.id)
@@ -482,6 +482,43 @@ class LifeCounterViewModel(
     /** Marks [seat] as the table owner's (null: none), their games saved to [deckId]. */
     fun setMe(seat: Int?, deckId: String?) = updateSettings { it.copy(meSeat = seat, meDeckId = deckId) }
 
+    /** The account signed in on this device: the table owner's. */
+    val myUserId: String? get() = social?.userId
+
+    /** A seat whose games this device saves: nobody joined it from a phone, or the owner sits there with their profile. */
+    private fun runsHere(p: PlayerLife): Boolean = p.linked == null || (p.linked.userId == social?.userId && social?.userId != null)
+
+    /**
+     * "This is me": the owner sits at [seat], saving to [deckId]. Signed in, their profile goes in the
+     * seat too, the same as joining from a phone, but without a QR code to scan (the code is on their
+     * own screen). Offline or signed out, the seat is still theirs on this device.
+     */
+    fun sitHere(seat: Int, deckId: String?) {
+        setMe(seat, deckId)
+        val social = social ?: return
+        val uid = social.userId ?: return
+        if (!social.configured) return
+        val here = _players.value.firstOrNull { it.id == seat } ?: return
+        if (here.linked != null) return
+        viewModelScope.launch {
+            runCatching {
+                val m = _match.value ?: social.api.startMatch(_players.value.size).also { _match.value = it }
+                val (_, host) = social.api.joinMatch(m.code, seat)
+                if (_match.value?.id != m.id || _settings.value.meSeat != seat) return@runCatching
+                // The server keeps a player in one seat; so does the table.
+                _players.value.filter { it.id != seat && it.linked?.userId == uid }.forEach { applyLink(it.id, null) }
+                applyLink(seat, LinkedPlayer(host.userId, host.username, host.displayName, host.avatarPath))
+            }
+        }
+    }
+
+    /** "Not me": the seat goes back to a plain seat, the owner's profile with it. */
+    fun notMe() {
+        val seat = _settings.value.meSeat
+        setMe(null, null)
+        if (seat != null && myUserId != null && _players.value.firstOrNull { it.id == seat }?.linked?.userId == myUserId) unlinkSeat(seat)
+    }
+
     /** The table owner's deck's tokens and trigger cards, once looked up; they go on the owner's seat. */
     private var meDeckInfo: SeatDeckInfo? = null
     private val deckInfoCache = mutableMapOf<String, SeatDeckInfo>()
@@ -493,7 +530,7 @@ class LifeCounterViewModel(
     private fun applyMeDeck() {
         val meSeat = _settings.value.meSeat
         _players.value = _players.value.map { p ->
-            if (p.linked != null) return@map p
+            if (!runsHere(p)) return@map p
             val info = if (p.id == meSeat) meDeckInfo else null
             if (info == p.deckInfo) p
             else p.copy(deckInfo = info, tokenCounts = if (info == null) emptyMap() else p.tokenCounts.filterKeys { id -> info.tokens.any { it.id == id } })
@@ -546,7 +583,7 @@ class LifeCounterViewModel(
      * commander (for everyone's game records), and its art behind a tile that has no picture yet.
      */
     fun setSeatCommander(seat: Int, card: ScryfallCard?) = updatePlayer(seat) { p ->
-        if (p.linked != null) return@updatePlayer p
+        if (!runsHere(p)) return@updatePlayer p
         val art = card?.imageUris?.artCrop ?: card?.cardFaces?.firstOrNull()?.imageUris?.artCrop
         val oldArt = p.commanderArt
         p.copy(
@@ -1147,6 +1184,8 @@ class LifeCounterViewModel(
 
     /** Frees a seat: the player goes back to a plain seat. */
     fun unlinkSeat(seat: Int) {
+        // The owner leaving their own seat: it isn't theirs any more.
+        if (seat == _settings.value.meSeat && myUserId != null && _players.value.firstOrNull { it.id == seat }?.linked?.userId == myUserId) setMe(null, null)
         applyLink(seat, null)
         val m = _match.value ?: return
         val social = social ?: return

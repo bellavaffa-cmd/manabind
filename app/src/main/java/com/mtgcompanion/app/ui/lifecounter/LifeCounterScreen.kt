@@ -296,8 +296,8 @@ fun LifeCounterScreen(viewModel: LifeCounterViewModel, onBack: () -> Unit) {
                                     openKeypad = { keypadPlayerId = player.id },
                                     searchGiphy = { giphyPlayerId = player.id },
                                     pickCommander = { commanderFor = player.id },
-                                    pickMe = if (decks.isNotEmpty()) ({ meFor = player.id }) else null,
-                                    meDeck = if (settings.meSeat == player.id) decks.firstOrNull { it.id == settings.meDeckId }?.name ?: "" else null,
+                                    pickMe = if (decks.isNotEmpty() || viewModel.myUserId != null) ({ meFor = player.id }) else null,
+                                    meDeck = if (settings.meSeat == player.id && (player.linked == null || player.linked.userId == viewModel.myUserId)) decks.firstOrNull { it.id == settings.meDeckId }?.name ?: "" else null,
                                     hasInitiative = player.id == initiativePlayerId,
                                     freeMulligan = players.size > 2
                                 ),
@@ -511,8 +511,9 @@ fun LifeCounterScreen(viewModel: LifeCounterViewModel, onBack: () -> Unit) {
                 decks = decks,
                 currentDeckId = settings.meDeckId,
                 isMe = settings.meSeat == seat,
-                onPick = { deckId -> viewModel.setMe(seat, deckId); meFor = null },
-                onNotMe = { viewModel.setMe(null, null); meFor = null },
+                signedIn = viewModel.myUserId != null,
+                onPick = { deckId -> viewModel.sitHere(seat, deckId); meFor = null },
+                onNotMe = { viewModel.notMe(); meFor = null },
                 onDismiss = { meFor = null }
             )
         }

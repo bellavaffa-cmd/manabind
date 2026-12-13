@@ -1140,6 +1140,12 @@ private fun OptionsCard(player: PlayerLife, autoKill: Boolean, actions: PlayerTi
                 Text("${linked.displayName} · @${linked.username}", style = tableText(18.sp, Color.White), maxLines = 1, modifier = Modifier.weight(1f))
                 OptionTile("Free seat", TableColors.SurfaceRaised, Color.White, onClick = actions.unlinkSeat)
             }
+            // The table owner sitting here with their own profile: which deck their games go to.
+            val me = actions.meDeck
+            val pickMe = actions.pickMe
+            if (me != null && pickMe != null) {
+                OptionTile(if (me.isEmpty()) "Me · no deck" else "Me · saving to $me", TableColors.Yellow, Color.Black, onClick = pickMe, modifier = Modifier.fillMaxWidth())
+            }
             player.commander?.let {
                 TableLabel("Commander: $it", 16.sp, color = TableColors.TextMuted, maxLines = 1)
             }
