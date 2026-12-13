@@ -513,6 +513,42 @@ fun sectionsOf(place: StoragePlace, cards: List<PlacedCard>): List<SectionGroup>
     return groups
 }
 
+/**
+ * The groups a box's screen shows. A place with sections ([sectionsOf]) when it has sections: by its
+ * rules, or named on the place itself. With "Sections by: None" and no sections named, its cards are
+ * one list, as a binder's are — copies keep the section an older rule gave them (often their set),
+ * and that no longer splits them up.
+ */
+fun shownSections(place: StoragePlace, cards: List<PlacedCard>): List<SectionGroup> {
+    if (placeRules(place).sectionsBy != null || place.sections.orEmpty().isNotEmpty()) return sectionsOf(place, cards)
+    if (cards.isEmpty()) return emptyList()
+    return listOf(SectionGroup(null, cards.sumOf { it.line.qty }, cards))
+}
+
+/** Whether [place] has any sections to remove: named on it, made by its rules, or written on copies in it. */
+fun hasSections(place: StoragePlace, cards: List<PlacedCard>): Boolean =
+    place.placeKind != PlaceKind.BINDER &&
+        (place.sections.orEmpty().isNotEmpty() || placeRules(place).sectionsBy != null || cards.any { it.line.section != null })
+
+/**
+ * "Remove sections": [placeId] becomes one list. Its named sections and its "Sections by" go, and the
+ * copies in it lose the section an earlier rule gave them; they stay in the place, its order inside
+ * ("Then sorted by") stays, and what it holds stays.
+ */
+fun withoutSections(collections: List<Collection>, placeId: String): List<Collection> {
+    val place = placesOf(collections).firstOrNull { it.id == placeId } ?: return collections
+    val cleared = collections.map { c ->
+        if (c.entries.none { e -> e.places.orEmpty().any { it.placeId == placeId && it.section != null } }) c
+        else c.copy(entries = c.entries.map { e ->
+            if (e.places.orEmpty().none { it.placeId == placeId && it.section != null }) e
+            else withPlaces(e, e.places.orEmpty().map { if (it.placeId == placeId) it.copy(section = null) else it })
+        })
+    }
+    // Rules of its own from now on, so an older "sortRule" (by colour, by set) doesn't bring sections back.
+    val sortBy = placeRules(place).sortBy
+    return savePlace(cleared, place.copy(sections = null, sectionsBy = null, sortBy = sortBy, sortRule = sortRuleFor(null, sortBy)?.name))
+}
+
 data class BinderPage(val page: Int, val slots: List<List<PlacedCard>>)
 
 /** A binder's pages, each with its pockets, up to the last page used; and copies in no pocket. */

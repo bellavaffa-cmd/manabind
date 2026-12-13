@@ -108,6 +108,10 @@ import com.mtgcompanion.app.data.placesOf
 import com.mtgcompanion.app.data.pockets
 import com.mtgcompanion.app.data.savePlace
 import com.mtgcompanion.app.data.sectionsOf
+import com.mtgcompanion.app.data.shownSections
+import com.mtgcompanion.app.data.hasSections
+import com.mtgcompanion.app.data.withoutSections
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import com.mtgcompanion.app.data.storageSummary
 import com.mtgcompanion.app.data.lastPileAdded
 import com.mtgcompanion.app.data.planSplit
@@ -228,6 +232,7 @@ fun PlaceScreen(
     var editing by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var unsectioning by remember { mutableStateOf(false) }
     // Import a list into the place (ImportIntoPlace.kt): the dialog open, and how far it's got.
     var importing by remember { mutableStateOf(false) }
     var importProgress by remember { mutableStateOf<ImportProgress>(ImportProgress.Idle) }
@@ -279,6 +284,11 @@ fun PlaceScreen(
                                 leadingIcon = { Icon(Icons.Filled.Inventory2, null, tint = colors.textMuted) },
                                 onClick = { menu = false; sizing = true }
                             )
+                            if (hasSections(place, cards)) DropdownMenuItem(
+                                text = { Text("Remove sections", color = colors.textPrimary) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ViewList, null, tint = colors.textMuted) },
+                                onClick = { menu = false; unsectioning = true }
+                            )
                             DropdownMenuItem(
                                 text = { Text("Import a list or CSV", color = colors.textPrimary) },
                                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, tint = colors.textMuted) },
@@ -308,9 +318,9 @@ fun PlaceScreen(
             return@Scaffold
         }
         val inside = childrenOf(places, place.id)
-        val allSections = sectionsOf(place, cards)
+        val allSections = shownSections(place, cards)
         // While filtering, a box shows only its sections with a match, each open.
-        val sections = if (filtering) sectionsOf(place, matchHere).filter { it.cards.isNotEmpty() } else allSections
+        val sections = if (filtering) shownSections(place, matchHere).filter { it.cards.isNotEmpty() } else allSections
         val binder = if (place.placeKind == PlaceKind.BINDER) pagesOf(place, cards) else null
         val hits = if (filtering && binder != null) matchingPockets(place, cards, matchHere) else null
         val hitPages = if (filtering && binder != null) matchingPages(place, cards, matchHere) else emptyList()
@@ -744,6 +754,27 @@ fun PlaceScreen(
                 }
             },
             onDismiss = { importing = false; importProgress = ImportProgress.Idle }
+        )
+    }
+
+    if (place != null && unsectioning) {
+        val here = cards.sumOf { it.line.qty }
+        AlertDialog(
+            onDismissRequest = { unsectioning = false },
+            containerColor = colors.surface,
+            title = { Text("Remove sections from “${place.name}”?", color = colors.accentLight) },
+            text = {
+                Text(
+                    (if (here > 0) "Its $here ${if (here == 1) "copy stays" else "copies stay"} here as one list" else "It becomes one list") +
+                        ", and new cards go in without a section. You can add sections again under Change place. Here and on your other devices.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { unsectioning = false; open = emptySet(); onChange { withoutSections(it, place.id) } }) { Text("Remove sections", color = colors.accent) }
+            },
+            dismissButton = { TextButton(onClick = { unsectioning = false }) { Text("Cancel", color = colors.textMuted) } }
         )
     }
 

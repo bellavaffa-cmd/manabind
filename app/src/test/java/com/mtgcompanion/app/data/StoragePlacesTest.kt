@@ -165,6 +165,41 @@ class StoragePlacesTest {
         )
     }
 
+    @Test
+    fun aBoxWithNoSectionsShowsOneListThoughCopiesKeepAnOldRulesSections() {
+        val box = place("box")
+        val collections = listOf(pile(listOf(entry("a", 3, 0, listOf(at("box", 1, section = "DMU"), at("box", 1, section = "ONE"), at("box", 1))))))
+        val cards = cardsIn(collections, "box")
+        assertEquals(listOf(null to 3), shownSections(box, cards).map { it.name to it.copies })
+        // Sections by set again: back by set.
+        val bySet = box.copy(sectionsBy = SplitLevel("SET", sets = emptyList()), sortBy = emptyList())
+        assertEquals(listOf("DMU" to 1, "ONE" to 1, null to 1), shownSections(bySet, cards).map { it.name to it.copies })
+        // Sections named on the place itself still show.
+        assertEquals(listOf("White", "DMU", "ONE", null), shownSections(box.copy(sections = listOf("White")), cards).map { it.name })
+        assertEquals(emptyList<SectionGroup>(), shownSections(box, emptyList()))
+    }
+
+    @Test
+    fun removingSectionsMakesAPlaceOneListAndKeepsItsCardsAndOrder() {
+        val box = place("box", sections = listOf("White", "Blue"), sortRule = SortRule.COLOUR)
+        val other = place("other", sections = listOf("Red"))
+        val start = listOf(pile(listOf(entry("a", 4, 0, listOf(at("box", 2, section = "Blue"), at("box", 1), at("other", 1, section = "Red")))), listOf(box, other)))
+        assertTrue(hasSections(box, cardsIn(start, "box")))
+        val out = withoutSections(start, "box")
+        val after = placesOf(out).first { it.id == "box" }
+        assertNull(after.sections)
+        assertNull(placeRules(after).sectionsBy)
+        // A–Z inside stays, from the old "by colour, A–Z".
+        assertEquals(listOf("NAME"), placeRules(after).sortBy)
+        assertEquals(listOf<String?>(null), cardsIn(out, "box").map { it.line.section }.distinct())
+        assertEquals(3, cardsIn(out, "box").sumOf { it.line.qty })
+        assertFalse(hasSections(after, cardsIn(out, "box")))
+        // Another place's sections are left alone.
+        assertEquals(listOf("Red"), placesOf(out).first { it.id == "other" }.sections)
+        assertEquals(listOf("Red"), cardsIn(out, "other").map { it.line.section })
+        assertSame(start, withoutSections(start, "nowhere"))
+    }
+
     private fun newEntry(id: String, name: String = id) = CollectionEntry(id, name, null)
 
     @Test

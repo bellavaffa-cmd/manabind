@@ -9,20 +9,17 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
-        "owner-seat",
-        "Life counter: sit at your own table with your profile",
-        "For when your phone is the life counter. Signed in, open the life counter and swipe up on your seat's tile. " +
-            "1) Tap \"This is me\", then pick a deck (or \"Sit here · no deck\"). Within a second or two your name and profile picture should go on the tile, and the panel should show \"Playing · you\", with \"Me · saving to <deck>\" under it. " +
-            "2) Have a friend join another seat with the QR code as usual: both should show, and their remote should work as before. " +
-            "3) Finish a game: it should be saved to the deck you picked (the deck's games list), the same as \"This is me\" did before. " +
-            "4) Pick \"This is me\" on a different seat: you should move there and the old seat go back to a plain player. " +
-            "5) \"Free seat\" or \"Not me\": your profile comes off the seat and games stop saving to your deck. " +
-            "6) Signed out or in airplane mode, \"This is me\" should still work the old way (deck only, no profile). " +
-            "7) Start a new game at the same table: you should still be in your seat."
+        "remove-sections",
+        "Storage: remove a box's sections",
+        "1) Open a box that is split into sections (by set, colour…). Tap ⋯ › Remove sections, then confirm. The box should show one list of all its cards, with the same number of copies as before. " +
+            "2) Put a card away into it: it should go in without a section. " +
+            "3) Change place: Sections by should say None. Pick a level again and check new cards get sections again. " +
+            "4) A box whose Sections by was already None but still showed set groups: it should now show one list even before you remove anything. " +
+            "5) Binders don't offer Remove sections."
     ),
     TesterNote(
-        "scanner-391",
-        "Scanner: unchanged from 3.9.1",
-        "Nothing new in the scanner this build. If cards scanned with 3.9.1 sometimes didn't go in, or said \"Didn't recognize\", note which ones."
+        "deck-menu-groups",
+        "Decks: the deck menu in groups",
+        "Open a deck › ⋯. The actions are now under Play, Cards, Your cards and Deck. Cards and Your cards start folded: tap the heading to open them. Check every action you use is still there and still works, and say whether it feels less cluttered."
     )
 )

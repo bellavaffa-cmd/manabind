@@ -1,5 +1,11 @@
 package com.mtgcompanion.app.ui.common
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +29,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +71,9 @@ fun CardActionMenu(
     actions: List<CardMenuAction>,
     title: String? = null,
     subtitle: String? = null,
-    imageUrl: String? = null
+    imageUrl: String? = null,
+    /** Sections that start shut: their heading shows with a count, and a tap opens them. */
+    foldedSections: Set<String> = emptySet()
 ) {
     if (!expanded) return
     val app = LocalAppColors.current
@@ -82,7 +91,7 @@ fun CardActionMenu(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 16.dp)
             ) {
-                MenuContent(title, subtitle, imageUrl, actions) { action ->
+                MenuContent(title, subtitle, imageUrl, actions, foldedSections) { action ->
                     onDismiss()
                     action.onClick()
                 }
@@ -105,7 +114,7 @@ fun CardActionMenu(
     ) {
         KeepSystemBarsHidden()
         Column(Modifier.a11yPane(title ?: "Card actions").fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(bottom = 20.dp)) {
-            MenuContent(title, subtitle, imageUrl, actions) { action ->
+            MenuContent(title, subtitle, imageUrl, actions, foldedSections) { action ->
                 scope.launch { sheetState.hide() }.invokeOnCompletion {
                     onDismiss()
                     action.onClick()
@@ -122,9 +131,11 @@ private fun MenuContent(
     subtitle: String?,
     imageUrl: String?,
     actions: List<CardMenuAction>,
+    foldedSections: Set<String>,
     onPick: (CardMenuAction) -> Unit
 ) {
     val app = LocalAppColors.current
+    var opened by remember { mutableStateOf(setOf<String>()) }
     if (title != null) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -145,8 +156,29 @@ private fun MenuContent(
     var lastSection: String? = null
     actions.forEachIndexed { index, action ->
         val section = action.section
+        val folded = section != null && section in foldedSections && section !in opened
         if (section != null && section != lastSection) {
-            Text(
+            if (section in foldedSections) {
+                val count = actions.count { it.section == section }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = if (index == 0) 0.dp else 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { opened = if (section in opened) opened - section else opened + section }
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    Text(section, style = MaterialTheme.typography.labelMedium, color = app.textMuted, modifier = Modifier.weight(1f))
+                    if (folded) Text("$count", style = MaterialTheme.typography.labelMedium, color = app.textMuted, modifier = Modifier.padding(end = 6.dp))
+                    Icon(
+                        if (folded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
+                        contentDescription = if (folded) "Show $section" else "Hide $section",
+                        tint = app.textMuted,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            } else Text(
                 section,
                 style = MaterialTheme.typography.labelMedium,
                 color = app.textMuted,
@@ -157,6 +189,7 @@ private fun MenuContent(
             Spacer(Modifier.height(10.dp))
         }
         lastSection = section
+        if (folded) return@forEachIndexed
         val tint = if (action.destructive) app.error else app.textPrimary
         Row(
             verticalAlignment = Alignment.CenterVertically,

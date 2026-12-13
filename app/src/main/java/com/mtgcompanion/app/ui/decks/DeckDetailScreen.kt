@@ -417,55 +417,55 @@ fun DeckDetailScreen(
                     // Delete last in the danger style.
                     val d = deck
                     if (d != null) {
-                        val deckActions = buildList {
-                            if (onShare != null) add(CardMenuAction("Share with friends", Icons.Filled.Group, description = "View only — friends, pods or a link") { onShare() })
+                        val deckActions = buildList<CardMenuAction> {
+                            if (onShare != null) add(CardMenuAction("Share with friends", Icons.Filled.Group, section = "Deck", description = "View only — friends, pods or a link") { onShare() })
                             if (d.cards.isNotEmpty() && !d.mode.limited) {
-                                add(CardMenuAction("Upgrade with my cards", Icons.Filled.SwapHoriz, description = "Swaps from cards you already own") {
+                                add(CardMenuAction("Upgrade with my cards", Icons.Filled.SwapHoriz, section = "Play", description = "Swaps from cards you already own") {
                                     tabs.indexOf("Suggestions").takeIf { it >= 0 }?.let { page -> scope.launch { pagerState.animateScrollToPage(page) } }
                                 })
                             }
-                            add(CardMenuAction("Playtest", Icons.Filled.Casino, description = "Mulligan, play or draw, then turns") { showGoldfish = true })
-                            add(CardMenuAction("Compare with…", Icons.Filled.Layers, description = "Another deck or a saved version") { comparePicking = true })
-                            if (onHistory != null) add(CardMenuAction("History", Icons.Filled.History, description = "Every change to the list, and versions saved by name") { onHistory() })
+                            add(CardMenuAction("Playtest", Icons.Filled.Casino, section = "Play", description = "Mulligan, play or draw, then turns") { showGoldfish = true })
+                            add(CardMenuAction("Compare with…", Icons.Filled.Layers, section = "Play", description = "Another deck or a saved version") { comparePicking = true })
+                            if (onHistory != null) add(CardMenuAction("History", Icons.Filled.History, section = "Play", description = "Every change to the list, and versions saved by name") { onHistory() })
                             // Building it from storage, and taking it apart again (PullList.kt).
                             if (onPullList != null) {
-                                if (!d.holdsCards) add(CardMenuAction("Build this deck", Icons.Filled.Inventory2, description = "A pull list: its cards, place by place") { onPullList() })
-                                else if (pullNeeds(d).isNotEmpty()) add(CardMenuAction("Pull list", Icons.Filled.Inventory2, description = "Fetch the cards it still needs from storage") { onPullList() })
+                                if (!d.holdsCards) add(CardMenuAction("Build this deck", Icons.Filled.Inventory2, section = "Your cards", description = "A pull list: its cards, place by place") { onPullList() })
+                                else if (pullNeeds(d).isNotEmpty()) add(CardMenuAction("Pull list", Icons.Filled.Inventory2, section = "Your cards", description = "Fetch the cards it still needs from storage") { onPullList() })
                             }
                             if (onTakeApart != null && d.holdsCards && d.cards.any { it.quantity - proxyCopies(d, it) > 0 }) {
-                                add(CardMenuAction("Take apart", Icons.Filled.Unarchive, description = "A list to put its cards back where they go") { onTakeApart() })
+                                add(CardMenuAction("Take apart", Icons.Filled.Unarchive, section = "Your cards", description = "A list to put its cards back where they go") { onTakeApart() })
                             }
                             // Where its real copies are kept when they're out (BinderViews.kt): Physical and Proxy decks.
                             if (d.sortsIntoBinders && d.cards.any { com.mtgcompanion.app.data.ownedCopies(d, it) > 0 }) {
-                                add(CardMenuAction("Put all cards in a binder…", Icons.Filled.Collections, description = "Every card not in one yet — they stay in the deck") { puttingAllInBinder = true })
+                                add(CardMenuAction("Put all cards in a binder…", Icons.Filled.Collections, section = "Your cards", description = "Every card not in one yet — they stay in the deck") { puttingAllInBinder = true })
                             }
-                            add(CardMenuAction("Print proxies…", Icons.Filled.Print, description = "Nine to a page at real size, to cut out") { printingProxies = true })
-                            add(CardMenuAction("Cards I don't own", Icons.Filled.Sell, description = "Buy them, wishlist them, or ask friends") { showMissing = true })
-                            if (onMakeGoal != null) add(CardMenuAction("Make this a goal", Icons.Filled.Flag, description = "Foil every card, or own every card — with its progress") { onMakeGoal(d) })
+                            add(CardMenuAction("Print proxies…", Icons.Filled.Print, section = "Cards", description = "Nine to a page at real size, to cut out") { printingProxies = true })
+                            add(CardMenuAction("Cards I don't own", Icons.Filled.Sell, section = "Cards", description = "Buy them, wishlist them, or ask friends") { showMissing = true })
+                            if (onMakeGoal != null) add(CardMenuAction("Make this a goal", Icons.Filled.Flag, section = "Cards", description = "Foil every card, or own every card — with its progress") { onMakeGoal(d) })
                             if (d.mode.limited) {
-                                add(CardMenuAction("Add basic lands", Icons.Filled.Landscape, description = "17 for 40 cards, by the colours you play") { addingBasics = true })
-                                add(CardMenuAction("Add pool to a binder", Icons.Filled.Collections, description = "Every card here, deck and pool, copied into a binder") { poolToBinder = true })
+                                add(CardMenuAction("Add basic lands", Icons.Filled.Landscape, section = "Cards", description = "17 for 40 cards, by the colours you play") { addingBasics = true })
+                                add(CardMenuAction("Add pool to a binder", Icons.Filled.Collections, section = "Your cards", description = "Every card here, deck and pool, copied into a binder") { poolToBinder = true })
                             }
-                            add(CardMenuAction("Import list", Icons.AutoMirrored.Filled.PlaylistAdd, description = "Paste a decklist") { showImport = true })
-                            add(CardMenuAction("Export list", Icons.Filled.IosShare, description = "Simple, exact printing, Arena or MTGO") { showExport = true })
-                            add(CardMenuAction("Deck settings", Icons.Filled.Tune, description = "Format, ownership and tags") { showSettings = true })
+                            add(CardMenuAction("Import list", Icons.AutoMirrored.Filled.PlaylistAdd, section = "Cards", description = "Paste a decklist") { showImport = true })
+                            add(CardMenuAction("Export list", Icons.Filled.IosShare, section = "Cards", description = "Simple, exact printing, Arena or MTGO") { showExport = true })
+                            add(CardMenuAction("Deck settings", Icons.Filled.Tune, section = "Deck", description = "Format, ownership and tags") { showSettings = true })
                             if (!d.mode.limited) {
-                                add(CardMenuAction("Companion", Icons.Filled.Pets, description = companionNamed(d.companion)?.name ?: "One of the ten, outside the deck") { companionError = null; companionPicking = true })
+                                add(CardMenuAction("Companion", Icons.Filled.Pets, section = "Cards", description = companionNamed(d.companion)?.name ?: "One of the ten, outside the deck") { companionError = null; companionPicking = true })
                             }
-                            add(CardMenuAction("Move to folder…", Icons.Filled.Folder, description = folderOf(d)?.let { "In $it" } ?: "File it on your decks list") { filing = true })
+                            add(CardMenuAction("Move to folder…", Icons.Filled.Folder, section = "Deck", description = folderOf(d)?.let { "In $it" } ?: "File it on your decks list") { filing = true })
                             if (d.isArchived) {
-                                add(CardMenuAction("Back on the decks list", Icons.Filled.Unarchive, description = "Out of Archived, and offered in pickers again") {
+                                add(CardMenuAction("Back on the decks list", Icons.Filled.Unarchive, section = "Deck", description = "Out of Archived, and offered in pickers again") {
                                     viewModel.changeDeck { it.withArchived(false) }
                                     toast("Back on your decks list.")
                                 })
                             } else {
-                                add(CardMenuAction("Archive", Icons.Filled.Archive, description = "Kept, but hidden from the list and from pickers") {
+                                add(CardMenuAction("Archive", Icons.Filled.Archive, section = "Deck", description = "Kept, but hidden from the list and from pickers") {
                                     viewModel.changeDeck { it.withArchived(true) }
                                     toast("Archived. Find it under Archived on your decks list.")
                                 })
                             }
-                            add(CardMenuAction("Delete deck", Icons.Filled.Delete, destructive = true) { confirmDelete = true })
-                        }
+                            add(CardMenuAction("Delete deck", Icons.Filled.Delete, section = "Deck", destructive = true) { confirmDelete = true })
+                        }.sortedBy { DECK_MENU_GROUPS.indexOf(it.section) }
                         val cardCount = d.cards.sumOf { it.quantity }
                         CardActionMenu(
                             expanded = menuOpen,
@@ -473,7 +473,8 @@ fun DeckDetailScreen(
                             actions = deckActions,
                             title = d.name,
                             subtitle = "$cardCount card${if (cardCount == 1) "" else "s"} · ${if (d.sample == true) "Sample — not synced" else d.ownershipType.label}",
-                            imageUrl = d.commander?.imageUrl.toArtCropUrl()
+                            imageUrl = d.commander?.imageUrl.toArtCropUrl(),
+                            foldedSections = setOf("Cards", "Your cards")
                         )
                     }
                 }
@@ -3482,3 +3483,6 @@ private fun TokensPanel(tokens: List<TokenArt>, onOpenBadge: (() -> Unit)? = nul
         )
     }
 }
+
+/** The deck menu's groups, in order: playing it, its card list, the real cards, the deck itself (Delete last). */
+private val DECK_MENU_GROUPS = listOf("Play", "Cards", "Your cards", "Deck")
