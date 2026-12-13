@@ -9,6 +9,21 @@ data class TesterNote(val id: String, val title: String, val howToTry: String)
  */
 val TESTER_NOTES: List<TesterNote> = listOf(
     TesterNote(
+        "import-sort-by-rules",
+        "Import: CSV cards sorted into your locations by their rules",
+        "You need a few locations with rules (Change location › Holds and Sections by). " +
+            "1) Collection › Import a CSV from another app with no location column: the import shows Sort into my locations, switched on. Import, and the summary should say how many went to each location and how many fit none. Open a location: the cards should be there, in the right section. " +
+            "2) A CSV with a location column: each value now offers Sort by my rules, and Blank rows start on it. " +
+            "3) Switch it off and import again: the cards come in with no location yet, as before. " +
+            "4) Importing into one location (a location's ⋯ › Import) still puts everything there. " +
+            "5) Say if a card lands somewhere its rules shouldn't send it, or a location goes over its size without a warning."
+    ),
+    TesterNote(
+        "sort-unplaced-by-rules",
+        "Storage: sort every card with no location by your rules",
+        "Storage tab, under “N without a location”: Sort them by my rules. It looks your cards up (needs the internet), then shows how many go to each location and how many fit none; Sort does it. Cards that already have a location, cards lent out and cards in decks shouldn't move."
+    ),
+    TesterNote(
         "place-is-location",
         "Storage: “place” is now “location”",
         "Everywhere the app said place it now says location: No location yet, New location inside, Change location, Delete location, Value by location, the Advanced filter's Location, Search everywhere's Locations. Go through Storage, a card's Where it is, Put away, Check, Labels, Lend and the Cards tab's Group by, and tell us any screen that still says place, or where location reads oddly. Nothing else changed: your boxes, binders and where each card is stay as they were."

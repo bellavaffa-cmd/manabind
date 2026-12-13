@@ -312,9 +312,9 @@ class CollectionDetailViewModel(
             _importProgress.value = try {
                 val result = CardListImporter(cardRepository).resolve(lines) { done, total -> _importProgress.value = ImportProgress.Working(done, total) }
                 repository.addEntries(collectionId, result.cards.map { it.toEntry() })
-                repository.afterImport(collectionId, result, targets, parsed.locationColumn)
+                val filed = repository.afterImport(collectionId, result, targets, parsed.locationColumn)
                 if (result.cards.isNotEmpty()) Usage.action(UsageAction.CARDS_IMPORTED)
-                ImportProgress.Done(result, collection.value?.name ?: "this binder")
+                ImportProgress.Done(result, collection.value?.name ?: "this binder", filed = filed)
             } catch (e: java.io.IOException) {
                 ImportProgress.Failed("You're offline — try again when you're connected.")
             } catch (e: Exception) {

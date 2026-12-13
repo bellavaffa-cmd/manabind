@@ -69,13 +69,21 @@ object UpkeepStore {
  * ([targets], ImportPlaces.kt — new places made for the values that want one), and the import noted
  * for Upkeep's "Most came from last week's import".
  */
-suspend fun CollectionRepository.afterImport(collectionId: String, result: ImportResult, targets: Map<String, PlaceTarget>, column: String?) {
+suspend fun CollectionRepository.afterImport(collectionId: String, result: ImportResult, targets: Map<String, PlaceTarget>, column: String?): FiledSummary? {
     val placements = result.cards.filter { it.locations.isNotEmpty() }.map { ImportedPlacement(it.card.id, it.locations) }
     if (placements.isNotEmpty() && targets.isNotEmpty()) {
         val now = System.currentTimeMillis()
         changeStorage { applyImportedPlaces(it, collectionId, placements, targets, column, now) { java.util.UUID.randomUUID().toString() } }
     }
+    // The rows left to the rules: each card to the location whose rules fit it (RuleFiling.kt).
+    val filings = importFilings(collectionId, result.cards, targets) { c, foil -> ruleCardOf(c.card, foil) }
+    var filed: FiledSummary? = null
+    if (filings.isNotEmpty()) {
+        val toUsd = { v: Double -> Prices.money.value.toUsd(v) }
+        changeStorage { cols -> fileByRules(cols, filings, toUsd).also { filed = it.second }.first }
+    }
     UpkeepStore.noteImport(result.added, collectionId)
+    return filed
 }
 
 /** One copy's price from the prices noted for the price history (CardPriceHistory): the latest known. */

@@ -59,7 +59,8 @@ class ImportPlacesTest {
         assertEquals(PlaceTarget.Existing("red"), t["red box"])
         assertEquals(PlaceTarget.Existing("red"), t["shelf › red box"])
         assertEquals(PlaceTarget.New, t["box b"])
-        assertEquals(PlaceTarget.None, t[""])
+        // Blank rows go where the locations' rules say, once there are locations (RuleFiling.kt).
+        assertEquals(PlaceTarget.ByRule, t[""])
         assertEquals(1, newPlaceCount(counts, t))
         assertEquals(PlaceKind.BINDER, importedPlaceKind("Trade binder", null))
         assertEquals(PlaceKind.BOX, importedPlaceKind("Box B", null))

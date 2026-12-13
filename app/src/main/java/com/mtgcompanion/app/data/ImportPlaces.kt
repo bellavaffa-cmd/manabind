@@ -61,16 +61,20 @@ sealed interface PlaceTarget {
     data class Existing(val placeId: String) : PlaceTarget
     data object New : PlaceTarget
     data object None : PlaceTarget
+    /** Each card to the location whose rules fit it, as Put away's "the location whose rules fit" (RuleFiling.kt). */
+    data object ByRule : PlaceTarget
 }
 
 /**
  * What each value starts matched to, by [LocationCount.key]: the place with that name (or path, "Shelf
- * › Red box") — so this app's own export comes back where it was — else a new place; blank, no place.
+ * › Red box") — so this app's own export comes back where it was — else a new place; blank, by the
+ * locations' rules when there are any, else no place.
  */
 fun suggestTargets(counts: List<LocationCount>, places: List<StoragePlace>): Map<String, PlaceTarget> =
     counts.associate { c ->
         c.key to when {
-            c.key.isEmpty() -> PlaceTarget.None
+            // Rows that say nowhere go where the rules say, once there are locations to go to.
+            c.key.isEmpty() -> if (places.isNotEmpty()) PlaceTarget.ByRule else PlaceTarget.None
             else -> {
                 val match = places.firstOrNull { locationKey(it.name) == c.key }
                     ?: places.firstOrNull { locationKey(placePath(places, it.id)) == c.key }

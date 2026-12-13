@@ -49,6 +49,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -189,6 +190,7 @@ fun StorageTab(
     val userTagOptions = remember(collections, decks) { com.mtgcompanion.app.data.allUserTags(decks, collections).take(12) }
     val summary = remember(collections, decks) { storageSummary(collections, decks) }
     val byPlace = remember(collections) { bindersByPlace(collections) }
+    var sortingByRules by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
@@ -414,10 +416,24 @@ fun StorageTab(
                                 .clickable(role = Role.Button) { putAway() }
                                 .padding(vertical = 4.dp)
                         )
+                        // Without scanning: each goes where the locations' rules say (RuleFiling.kt), after a preview.
+                        if (places.isNotEmpty()) Text(
+                            "Sort them by my rules",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.accentLight,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(role = Role.Button) { sortingByRules = true }
+                                .padding(vertical = 4.dp)
+                        )
                     }
                 }
             }
         }
+    }
+
+    if (sortingByRules) {
+        SortByRulesDialog(collections, decks, places, onApply = { onChange(it) }, onDismiss = { sortingByRules = false })
     }
 
     if (editing) {
@@ -696,4 +712,56 @@ fun PlaceDialog(
             choosingHolds = false
         }
     }
+}
+
+/**
+ * "Sort them by my rules": every copy with no location yet goes to the location whose rules fit it,
+ * with its section, as Put away would send it — shown first (how many to each, how many fit nowhere,
+ * which go over their size), done on Sort. The cards' data comes from Scryfall, so it needs the internet.
+ */
+@Composable
+private fun SortByRulesDialog(
+    collections: List<Collection>,
+    decks: List<com.mtgcompanion.app.data.Deck>,
+    places: List<com.mtgcompanion.app.data.StoragePlace>,
+    onApply: (StorageChange) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = LocalAppColors.current
+    var data by remember { mutableStateOf<Map<String, com.mtgcompanion.app.network.scryfall.ScryfallCard>?>(null) }
+    LaunchedEffect(Unit) {
+        val ids = com.mtgcompanion.app.data.unplacedFilings(collections, decks) { com.mtgcompanion.app.data.RuleCard(com.mtgcompanion.app.data.CardFacts(it.name)) }.map { it.scryfallId }
+        data = runCatching { com.mtgcompanion.app.data.CardRepository().getCardsByIds(ids).associateBy { it.id } }.getOrDefault(emptyMap())
+    }
+    val toUsd = { v: Double -> com.mtgcompanion.app.data.Prices.money.value.toUsd(v) }
+    val filingsOf = { cols: List<Collection>, cards: Map<String, com.mtgcompanion.app.network.scryfall.ScryfallCard> ->
+        com.mtgcompanion.app.data.unplacedFilings(cols, decks) { e -> cards[e.scryfallId]?.let { com.mtgcompanion.app.data.ruleCardOf(it, userTags = e.userTags) } }
+    }
+    val cards = data
+    val preview = remember(cards, collections) { cards?.let { com.mtgcompanion.app.data.fileByRules(collections, filingsOf(collections, it), toUsd).second } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.surface,
+        title = { Text("Sort by my rules", color = colors.accentLight) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                when {
+                    preview == null -> Text("Looking at your cards…", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                    preview.placedCopies == 0 && cards.isNullOrEmpty() -> Text("Couldn't look your cards up. Check you're online and try again.", style = MaterialTheme.typography.bodySmall, color = colors.error)
+                    preview.placedCopies == 0 -> Text("None of your cards with no location fit a location's rules. Give a location a rule under Change location.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                    else -> {
+                        Text("Each card goes to the location whose rules fit it, with its section, as if you'd put it away. Nothing that has a location moves.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+                        FiledLines(preview, places)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = preview != null && preview.placedCopies > 0 && cards != null,
+                onClick = { val c = cards ?: return@TextButton; onApply { cols -> com.mtgcompanion.app.data.fileByRules(cols, filingsOf(cols, c), toUsd).first }; onDismiss() }
+            ) { Text(if (preview != null && preview.placedCopies > 0) "Sort ${preview.placedCopies}" else "Sort", color = colors.accent) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = colors.textMuted) } }
+    )
 }

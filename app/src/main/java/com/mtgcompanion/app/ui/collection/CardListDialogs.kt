@@ -31,6 +31,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,7 +96,7 @@ val CARD_LIST_FILE_TYPES = arrayOf("text/*", "application/csv", "application/oct
 sealed interface ImportProgress {
     data object Idle : ImportProgress
     data class Working(val done: Int, val total: Int) : ImportProgress
-    data class Done(val result: ImportResult, val binderName: String, val note: String? = null) : ImportProgress
+    data class Done(val result: ImportResult, val binderName: String, val note: String? = null, val filed: com.mtgcompanion.app.data.FiledSummary? = null) : ImportProgress
     data class Failed(val message: String) : ImportProgress
 }
 
@@ -127,7 +129,8 @@ fun ImportCardsDialog(
     val counts = remember(parsed) { locationCounts(parsed.lines) }
     val targets = remember { mutableStateMapOf<String, PlaceTarget>() }
     LaunchedEffect(counts, places) {
-        val suggested = suggestTargets(counts, places)
+        // No location column: every card can still go where the locations' rules say (RuleFiling.kt).
+        val suggested = suggestTargets(counts, places) + if (counts.isEmpty() && places.isNotEmpty()) mapOf("" to PlaceTarget.ByRule) else emptyMap()
         // Keep what the user already picked for a value still there.
         val kept = targets.filterKeys { it in suggested }
         targets.clear()
@@ -158,6 +161,7 @@ fun ImportCardsDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val r = progress.result
                     Text(progress.note ?: "Added ${r.added} ${if (r.added == 1) "card" else "cards"}${if (r.foils > 0) " (${r.foils} foil)" else ""} to ${progress.binderName}.")
+                    progress.filed?.let { f -> FiledLines(f, places) }
                     if (r.missing.isNotEmpty()) {
                         Text("Couldn't find ${if (r.missing.size == 1) "this one" else "these ${r.missing.size}"}:", color = colors.textMuted)
                         Text(
@@ -234,6 +238,28 @@ fun ImportCardsDialog(
                 }
                 if (counts.isNotEmpty() && intoPlace == null) {
                     ImportPlacesSection(counts, targets, places, enabled = !working) { key, t -> targets[key] = t }
+                } else if (intoPlace == null && places.isNotEmpty() && parsed.lines.isNotEmpty()) {
+                    val sorting = targets[""] == PlaceTarget.ByRule
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surface2).padding(10.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Sort into my locations", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.weight(1f))
+                            Switch(
+                                checked = sorting,
+                                enabled = !working,
+                                onCheckedChange = { on -> targets[""] = if (on) PlaceTarget.ByRule else PlaceTarget.None },
+                                colors = SwitchDefaults.colors(checkedTrackColor = colors.accent)
+                            )
+                        }
+                        Text(
+                            if (sorting) "Each card goes to the location whose rules fit it, with its section, as if you'd put it away. Cards no location fits wait in No location yet."
+                            else "The cards come in with no location yet.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted
+                        )
+                    }
                 }
                 if (progress is ImportProgress.Working) {
                     Text("Finding cards… ${progress.done}/${progress.total}", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
@@ -252,7 +278,8 @@ fun ImportCardsDialog(
         confirmButton = {
             TextButton(
                 enabled = !working && parsed.lines.isNotEmpty() && (!askName || !newBinder || name.isNotBlank()),
-                onClick = { onImport(if (askName && !newBinder) null else name.trim(), text, targets.toMap()) }
+                // Into one location: everything goes there, not where the rules say.
+                onClick = { onImport(if (askName && !newBinder) null else name.trim(), text, targets.toMap().let { t -> if (intoPlace != null) t.filterValues { it != PlaceTarget.ByRule } else t }) }
             ) { Text(if (parsed.cardCount > 0) "Import ${parsed.cardCount} ${if (parsed.cardCount == 1) "card" else "cards"}" else "Import", color = colors.accent) }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !working) { Text("Cancel", color = colors.textMuted) } }
@@ -371,7 +398,7 @@ private fun ImportPlacesSection(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surface2).padding(10.dp)
     ) {
         Text("Import with locations", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.textPrimary)
-        Text("We found a column that looks like where cards are kept. Match each value to a location.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+        Text("We found a column that looks like where cards are kept. Match each value to a location, or let your locations' rules sort it.", style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
         counts.forEach { c -> key(c.key) {
             var open by remember { mutableStateOf(false) }
             val target = targets[c.key] ?: PlaceTarget.None
@@ -379,6 +406,7 @@ private fun ImportPlacesSection(
                 is PlaceTarget.Existing -> "→ " + (places.firstOrNull { it.id == target.placeId }?.name ?: "a location")
                 PlaceTarget.New -> "Make a new location"
                 PlaceTarget.None -> "No location yet"
+                PlaceTarget.ByRule -> "Sort by my rules"
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
@@ -412,6 +440,7 @@ private fun ImportPlacesSection(
                         Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(18.dp))
                     }
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
+                        DropdownMenuItem(text = { Text("Sort by my rules", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.ByRule); open = false })
                         DropdownMenuItem(text = { Text("No location yet", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.None); open = false })
                         if (c.value.isNotEmpty()) {
                             DropdownMenuItem(text = { Text("Make a new location", color = colors.textPrimary) }, onClick = { onPick(c.key, PlaceTarget.New); open = false })
@@ -430,6 +459,35 @@ private fun ImportPlacesSection(
             "Works with Manabind exports and other apps' CSV files that have a binder, box or location column. Exports now include locations too.",
             style = MaterialTheme.typography.labelSmall,
             color = colors.textDim
+        )
+    }
+}
+
+/** What sorting by the locations' rules did: how many went where, how many fit nowhere, and which went over their size. */
+@Composable
+fun FiledLines(f: com.mtgcompanion.app.data.FiledSummary, places: List<StoragePlace>) {
+    val colors = LocalAppColors.current
+    val name = { id: String -> places.firstOrNull { it.id == id }?.name ?: "a location" }
+    if (f.placedCopies > 0) {
+        Text(
+            "Sorted ${f.placedCopies} ${if (f.placedCopies == 1) "copy" else "copies"} by your rules: " +
+                f.placed.entries.sortedByDescending { it.value }.joinToString(", ") { (id, n) -> "${name(id)} $n" } + ".",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textPrimary
+        )
+    }
+    if (f.unfit > 0) {
+        Text(
+            "${f.unfit} ${if (f.unfit == 1) "copy fits" else "copies fit"} no location's rules, so ${if (f.unfit == 1) "it's" else "they're"} in No location yet.",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textMuted
+        )
+    }
+    if (f.overSize.isNotEmpty()) {
+        Text(
+            "Over its size now: " + f.overSize.joinToString(", ") { name(it) } + ". Split it or give it a bigger size.",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.accentLight
         )
     }
 }

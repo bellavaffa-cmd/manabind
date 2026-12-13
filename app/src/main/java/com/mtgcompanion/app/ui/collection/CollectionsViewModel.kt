@@ -402,17 +402,18 @@ class CollectionsViewModel(
             _importProgress.value = try {
                 val result = CardListImporter(cardRepository).resolve(lines) { done, total -> _importProgress.value = ImportProgress.Working(done, total) }
                 val binderName = name?.ifBlank { "Imported" }
+                var filed: com.mtgcompanion.app.data.FiledSummary? = null
                 if (result.cards.isNotEmpty()) {
                     if (binderName == null) {
                         repository.addUnsorted(result.cards.map { it.toEntry() })
-                        repository.afterImport(UNSORTED_COLLECTION_ID, result, targets, parsed.locationColumn)
+                        filed = repository.afterImport(UNSORTED_COLLECTION_ID, result, targets, parsed.locationColumn)
                     } else {
                         val binder = repository.createCollection(binderName, CollectionType.OWNED)
                         repository.addEntries(binder.id, result.cards.map { it.toEntry() })
-                        repository.afterImport(binder.id, result, targets, parsed.locationColumn)
+                        filed = repository.afterImport(binder.id, result, targets, parsed.locationColumn)
                     }
                 }
-                ImportProgress.Done(result, binderName ?: "your collection (No binder)")
+                ImportProgress.Done(result, binderName ?: "your collection (No binder)", filed = filed)
             } catch (e: java.io.IOException) {
                 ImportProgress.Failed("You're offline — try again when you're connected.")
             } catch (e: Exception) {
