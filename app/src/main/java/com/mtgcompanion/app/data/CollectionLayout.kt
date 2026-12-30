@@ -351,3 +351,13 @@ fun inBindersLine(n: Int): String = if (n <= 0) "" else "in ${count(n)} ${if (n 
 
 /** The header's chip: "Needs attention · 3"; null (hidden) at 0. */
 fun needsAttentionLabel(n: Int): String? = if (n <= 0) null else "Needs attention · ${count(n)}"
+
+/** What Needs attention counts: Upkeep's things, and one more when cards are spread thin ([thin], null with no decks). */
+fun attentionCount(upkeep: Int, thin: Int?): Int = upkeep + if ((thin ?: 0) > 0) 1 else 0
+
+/** The Cards tab's one line over the list: "1,204 cards · 800 unique"; "1 card" when that's all there is. */
+fun cardsSummary(copies: Int, unique: Int): String =
+    "${count(copies)} ${if (copies == 1) "card" else "cards"}" + if (copies == unique) "" else " · ${count(unique)} unique"
+
+/** The Filters panel's button: "Show 1,204 cards". */
+fun showCardsLabel(n: Int): String = "Show ${count(n)} ${if (n == 1) "card" else "cards"}"

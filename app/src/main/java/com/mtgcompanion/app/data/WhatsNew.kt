@@ -42,7 +42,7 @@ val TOUR_STEPS = listOf(
     TourStep(
         TourTarget.CARDS,
         "Every card says where it is",
-        "Each card shows its box, deck or who borrowed it. No location yet puts it away. Group by set, binder or location, or show only what's lent out, for sale or graded."
+        "Each card shows its box, deck or who borrowed it. No location yet puts it away. Filters, beside the search, groups them by set, binder or location, or shows only what's lent out, for sale or graded."
     ),
     TourStep(
         TourTarget.HEADER,

@@ -201,4 +201,21 @@ class CollectionLayoutTest {
         assertEquals("Lent to Sam, 2 copies", findChipDescription(FindChip(FindChipKind.LENT, "Lent to Sam", 2)))
         assertEquals("No location yet, 1 copy", findChipDescription(FindChip(FindChipKind.NONE, "No location", 1)))
     }
+
+    @Test
+    fun needsAttentionCountsSpreadThinAsOneThing() {
+        assertEquals(0, attentionCount(0, null))
+        assertEquals(0, attentionCount(0, 0))
+        assertEquals(1, attentionCount(0, 59))
+        assertEquals(3, attentionCount(2, 1))
+    }
+
+    @Test
+    fun theLineOverTheCards() {
+        assertEquals("1 card", cardsSummary(1, 1))
+        assertEquals("12 cards", cardsSummary(12, 12))
+        assertEquals("1,204 cards · 800 unique", cardsSummary(1204, 800))
+        assertEquals("Show 1 card", showCardsLabel(1))
+        assertEquals("Show 1,204 cards", showCardsLabel(1204))
+    }
 }

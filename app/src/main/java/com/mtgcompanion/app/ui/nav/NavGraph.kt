@@ -813,8 +813,6 @@ fun MtgNavGraph(
                     onOpenValue = { navController.navigate(Routes.VALUE_HISTORY) },
                     onOpenDeck = { deckId -> navController.navigate(Routes.deckDetail(deckId)) },
                     onViewCard = { name -> navController.navigate(Routes.detail(name)) },
-                    onOpenFriends = if (supabaseSync.auth.configured) ({ navController.navigateToTab(Routes.FRIENDS) }) else null,
-                    friendsWaiting = barBadge
                 )
             }
 
@@ -1295,7 +1293,9 @@ fun MtgNavGraph(
                     onCheck = { id -> navController.navigate(Routes.check(id)) },
                     onOpenLoans = { navController.navigate(Routes.loans()) },
                     onOpenSpace = { navController.navigate(Routes.SPACE) },
-                    onOpenPullList = { id -> navController.navigate(Routes.pullList(id)) }
+                    onOpenPullList = { id -> navController.navigate(Routes.pullList(id)) },
+                    spreadThin = remember(collections, decks) { if (decks.isEmpty()) null else com.mtgcompanion.app.data.spreadThin(collections, decks).size },
+                    onOpenSpreadThin = { navController.navigate(Routes.SPREAD_THIN) }
                 )
             }
 
@@ -1652,7 +1652,6 @@ fun MtgNavGraph(
                     onOpenTag = { id -> navController.navigate(Routes.tagBinder(id)) },
                     onOfferSpares = if (supabaseSync.auth.configured) ({ cards -> offering = cards }) else null,
                     onOpenSet = { code -> navController.navigate(Routes.setCards(code)) },
-                    onOpenSpreadThin = { navController.navigate(Routes.SPREAD_THIN) },
                     onOpenPlace = { id -> navController.navigate(Routes.place(id)) },
                     onOpenPlaceAt = { id, section, page -> navController.navigate(Routes.place(id, page, section)) },
                     onWalk = { navController.navigate(Routes.WALK) },

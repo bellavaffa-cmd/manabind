@@ -154,6 +154,8 @@ fun StorageTab(
     onSetUp: () -> Unit = {},
     /** Upkeep: what's worth doing this week (UpkeepScreen.kt). */
     onOpenUpkeep: () -> Unit = {},
+    /** Cards spread thin, which Upkeep counts as one more thing. */
+    spreadThin: Int? = null,
     /** Sharing storage at home (HouseholdScreen.kt). */
     onOpenHousehold: () -> Unit = {},
     /** Sealed product (SealedScreen.kt). */
@@ -239,7 +241,7 @@ fun StorageTab(
                         Icon(Icons.Filled.MoreVert, contentDescription = "More storage tools", tint = colors.textPrimary)
                     }
                     DropdownMenu(expanded = more, onDismissRequest = { more = false }, containerColor = colors.surface) {
-                        val n = upkeep?.items?.size ?: 0
+                        val n = com.mtgcompanion.app.data.attentionCount(upkeep?.items?.size ?: 0, spreadThin)
                         listOf(
                             (if (n > 0) "Upkeep · $n" else "Upkeep") to onOpenUpkeep,
                             "Set up storage" to onSetUp,

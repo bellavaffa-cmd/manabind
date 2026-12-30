@@ -57,6 +57,7 @@ import com.mtgcompanion.app.data.UpkeepItem
 import com.mtgcompanion.app.data.UpkeepKind
 import com.mtgcompanion.app.data.UpkeepReport
 import com.mtgcompanion.app.data.UpkeepStore
+import com.mtgcompanion.app.data.attentionCount
 import com.mtgcompanion.app.data.placesOf
 import com.mtgcompanion.app.data.upkeepHeadline
 import com.mtgcompanion.app.data.upkeepNow
@@ -101,7 +102,10 @@ fun UpkeepScreen(
     onCheck: (String) -> Unit,
     onOpenLoans: () -> Unit,
     onOpenSpace: () -> Unit,
-    onOpenPullList: (String) -> Unit
+    onOpenPullList: (String) -> Unit,
+    /** Cards the decks use more copies of than the user owns (null with no decks), and their page (SpreadThinScreen.kt). */
+    spreadThin: Int? = null,
+    onOpenSpreadThin: () -> Unit = {}
 ) {
     val colors = LocalAppColors.current
     val context = LocalContext.current
@@ -149,7 +153,7 @@ fun UpkeepScreen(
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.surface2)) {
                         Box(Modifier.fillMaxWidth(share).height(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.accent))
                     }
-                    if (report != null) Text(upkeepHeadline(report.items.size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+                    if (report != null) Text(upkeepHeadline(attentionCount(report.items.size, spreadThin)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.textPrimary)
                 }
             }
             items(report?.items.orEmpty(), key = { "${it.kind}:${it.placeId}:${it.personKey}:${it.deckId}" }) { item ->
@@ -163,6 +167,20 @@ fun UpkeepScreen(
                         if (item.detail.isNotEmpty()) Text(item.detail, style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     LoanButton(item.action, primary = true, modifier = Modifier.widthIn(min = 96.dp)) { open(item) }
+                }
+            }
+            if ((spreadThin ?: 0) > 0) item(key = "spread-thin") {
+                val n = spreadThin ?: 0
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surface).padding(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
+                    Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+                        Text("$n ${if (n == 1) "card" else "cards"} spread thin", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+                        Text("Your decks use more copies than you own", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
+                    }
+                    LoanButton("See them", primary = true, modifier = Modifier.widthIn(min = 96.dp), onClick = onOpenSpreadThin)
                 }
             }
             item {

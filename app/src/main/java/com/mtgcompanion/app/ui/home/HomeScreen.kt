@@ -1,5 +1,15 @@
 package com.mtgcompanion.app.ui.home
 
+import android.content.Context
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.EventSeat
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,7 +56,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
@@ -89,8 +98,9 @@ import com.mtgcompanion.app.ui.theme.NumberStyle
 import java.time.LocalTime
 
 /**
- * Home as a dashboard: jump back into the last deck, glance at your numbers, flick through your
- * decks, and today's card. Navigation lives in the bottom bar, so nothing here repeats it.
+ * Home: back into the last deck, start a game, your decks. Navigation lives in the bottom bar, so
+ * nothing here repeats it. On a phone the numbers, today's card and the news are folded at the
+ * bottom (HomeFolds); wider screens have the room and show them.
  */
 @Composable
 fun HomeScreen(
@@ -108,9 +118,6 @@ fun HomeScreen(
     onOpenValue: () -> Unit,
     onOpenDeck: (String) -> Unit,
     onViewCard: (String) -> Unit,
-    onOpenFriends: (() -> Unit)? = null,
-    /** Friend requests and trades waiting on the user. */
-    friendsWaiting: Int = 0,
     /** The "New deck" tile: a deck from scratch. Opens the Decks tab when not given. */
     onNewDeck: (() -> Unit)? = null,
     /**
@@ -144,6 +151,8 @@ fun HomeScreen(
             else -> "Good evening"
         }
     }
+
+    val openArticle: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 
     val layout = LocalLayoutSize.current
     val wide = layout.isWide
@@ -209,21 +218,7 @@ fun HomeScreen(
                 )
             }
             SyncIconButton(filled = true)
-            // Wide layouts reach Friends and Settings from the rail or sidebar.
-            if (!wide && onOpenFriends != null) {
-                Spacer(Modifier.width(8.dp))
-                Box {
-                    Box(
-                        Modifier.size(42.dp).clip(CircleShape).background(colors.surface).clickable(onClick = onOpenFriends),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Filled.Group, contentDescription = if (friendsWaiting > 0) "Friends, $friendsWaiting waiting" else "Friends", tint = colors.textPrimary, modifier = Modifier.size(21.dp))
-                    }
-                    if (friendsWaiting > 0) {
-                        Box(Modifier.align(Alignment.TopEnd).size(11.dp).clip(CircleShape).background(colors.bg).padding(2.dp).clip(CircleShape).background(colors.accent))
-                    }
-                }
-            }
+            // Wide layouts reach Settings from the rail or sidebar. Friends is in the bottom bar, with its badge.
             if (!wide) {
                 Spacer(Modifier.width(8.dp))
                 Box(
@@ -323,30 +318,21 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = pad).height(if (wide) 280.dp else 232.dp).riseIn(1)
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 12.dp else 8.dp), modifier = Modifier.padding(horizontal = pad).riseIn(2)) {
+            if (wide) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(horizontal = pad).riseIn(2)) {
                 statDecks(Modifier.weight(1f))
                 statBinders(Modifier.weight(1f))
                 statValue(Modifier.weight(1.25f))
-                if (wide) statRecord(Modifier.weight(1.25f))
+                statRecord(Modifier.weight(1.25f))
             }
-            if (!wide && matchSummary.total > 0) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.surface).padding(14.dp).riseIn(3)
-                ) {
-                    Text(
-                        "${matchSummary.wins}–${matchSummary.losses}" + if (matchSummary.draws > 0) "–${matchSummary.draws}" else "",
-                        style = NumberStyle(30),
-                        color = colors.textPrimary,
-                        modifier = Modifier.semantics { contentDescription = recordWords(matchSummary.wins, matchSummary.losses, matchSummary.draws) }
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text("Match record", style = MaterialTheme.typography.titleSmall)
-                        Text("${matchSummary.wins * 100 / matchSummary.total}% win rate across all decks", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
+        }
+
+        if (!wide) {
+            Button(
+                onClick = onOpenLifeCounter,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                modifier = Modifier.padding(horizontal = pad).fillMaxWidth().heightIn(min = 54.dp).riseIn(2)
+            ) { Text("Start a game", style = MaterialTheme.typography.titleMedium, color = colors.onAccent) }
         }
 
         // Proxies you've since bought for real: said here, rather than only inside the deck.
@@ -444,23 +430,67 @@ fun HomeScreen(
                 }
             }
         } else {
-            cardOfDay?.let { card ->
-                SectionHeader("Card of the day", modifier = Modifier.padding(start = 20.dp, end = 10.dp, top = 12.dp).riseIn(5))
-                CardOfDayTile(card, onClick = { onViewCard(card.name) }, modifier = Modifier.padding(horizontal = 16.dp).riseIn(5))
+            if (!emptyHome) FoldSection("Your numbers", "numbers", Modifier.padding(horizontal = pad, vertical = 4.dp).riseIn(5)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    statDecks(Modifier.weight(1f))
+                    statBinders(Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    statValue(Modifier.weight(1f))
+                    statRecord(Modifier.weight(1f))
+                }
             }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).riseIn(6)) {
-                LifeCounterTile(onClick = onOpenLifeCounter, modifier = Modifier.weight(1f))
-                RulesTile(onClick = onOpenRules, modifier = Modifier.weight(1f))
+            if (cardOfDay != null || news.isNotEmpty()) FoldSection("Card of the day and news", "news", Modifier.padding(horizontal = pad).riseIn(6)) {
+                cardOfDay?.let { card -> CardOfDayTile(card, onClick = { onViewCard(card.name) }) }
+                if (news.isNotEmpty()) NewsList(news, onOpenArticle = openArticle)
             }
         }
 
-        if (news.isNotEmpty()) {
-            SectionHeader("Latest news", modifier = Modifier.padding(start = if (wide) pad else 20.dp, end = 10.dp, top = 12.dp).riseIn(7))
-            NewsList(news, modifier = Modifier.padding(horizontal = pad).riseIn(7), onOpenArticle = { url ->
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            })
+        if (wide && news.isNotEmpty()) {
+            SectionHeader("Latest news", modifier = Modifier.padding(start = pad, end = 10.dp, top = 12.dp).riseIn(7))
+            NewsList(news, modifier = Modifier.padding(horizontal = pad).riseIn(7), onOpenArticle = openArticle)
         }
+    }
+}
+
+/** Which of Home's folded sections are open: this phone's choice, kept. All start folded. */
+private object HomeFolds {
+    private const val PREFS = "home_folds"
+    fun open(context: Context, key: String): Boolean =
+        runCatching { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key, false) }.getOrDefault(false)
+    fun save(context: Context, key: String, open: Boolean) {
+        runCatching { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(key, open).apply() }
+    }
+}
+
+/** A section of Home that's one row until tapped; it stays as it was left ([key], see HomeFolds). */
+@Composable
+private fun FoldSection(title: String, key: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val app = LocalAppColors.current
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(HomeFolds.open(context, key)) }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(app.surface)
+                .clickable(role = Role.Button, onClickLabel = if (open) "Hide" else "Show") {
+                    open = !open
+                    HomeFolds.save(context, key, open)
+                }
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 16.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = app.textPrimary, modifier = Modifier.weight(1f))
+            Icon(
+                if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = if (open) "Shown" else "Hidden",
+                tint = app.textMuted
+            )
+        }
+        if (open) content()
     }
 }
 

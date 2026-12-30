@@ -1,5 +1,12 @@
 package com.mtgcompanion.app.ui.collection
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import com.mtgcompanion.app.data.attentionCount
+import com.mtgcompanion.app.data.cardsSummary
+import com.mtgcompanion.app.data.showCardsLabel
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -184,7 +191,7 @@ import kotlinx.coroutines.launch
 
 /*
  * The Collection: one header — its value (tap: over time), sync, one search over the tab you're on, the
- * filters (Cards) and "Needs attention · N" when Upkeep has something — and four tabs, always there:
+ * filters (Cards: Group by and Show only are in there too) — and four tabs, always there:
  * Cards (every card owned, grouped and quick-filtered, each saying where its copies are), Binders (the
  * Unsorted pile, binders, tag binders, goals), Storage (places, sealed, graded, loans, gear) and
  * Wishlist. It opens on the tab used last; old routes to the home's tiles and tabs map onto these
@@ -210,8 +217,6 @@ fun CollectionsScreen(
     onOfferSpares: ((List<TradeCard>) -> Unit)? = null,
     /** Opens a set's cards, owned and missing (a set group's header on Cards), by set code. */
     onOpenSet: (String) -> Unit = {},
-    /** Opens the cards the decks use more copies of than the user owns. */
-    onOpenSpreadThin: () -> Unit = {},
     /** Opens a storage place's page (from the Storage tab), by id. */
     onOpenPlace: (String) -> Unit = {},
     /** Opens a place at a box's section or a binder's page (a card row's place chip). */
@@ -379,7 +384,7 @@ fun CollectionsScreen(
 
     // Needs attention: Upkeep's list, when it has something.
     val upkeep = rememberUpkeep(collections, decks)
-    val attention = needsAttentionLabel(upkeep?.items?.size ?: 0)
+    val attention = needsAttentionLabel(attentionCount(upkeep?.items?.size ?: 0, thinCount))
     var menuOpen by remember { mutableStateOf(false) }
     // A card row's "No place yet · Put away": the card whose copies are getting a place.
     var puttingAway by remember { mutableStateOf<AllCardEntry?>(null) }
@@ -464,16 +469,14 @@ fun CollectionsScreen(
                 query = query,
                 onQueryChange = { query = it },
                 tab = tab,
-                filtersOn = if (tab == CollectionTab.STORAGE) storageFilter.count else cardFilter.count + advFilter.count,
+                filtersOn = if (tab == CollectionTab.STORAGE) storageFilter.count
+                else cardFilter.count + advFilter.count + (if (quick != null) 1 else 0) + (if (sparesOnly) 1 else 0),
                 filterOpen = filterOpen,
                 onFilter = if (tab == CollectionTab.CARDS || tab == CollectionTab.STORAGE) ({ filterOpen = !filterOpen }) else null,
                 viewMode = if (tab == CollectionTab.CARDS) viewMode else null,
                 onViewMode = viewModel::setViewMode,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp).tourTarget(tourTargets, TourTarget.SEARCH)
             )
-            if (attention != null) {
-                NeedsAttentionChip(attention, onOpenUpkeep, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
-            }
             SegmentedTabs(
                 labels = CollectionTab.entries.map { it.label },
                 selected = pagerState.currentPage,
@@ -496,10 +499,8 @@ fun CollectionsScreen(
                         sparesOnly = sparesOnly,
                         onSparesOnly = { sparesOnly = it },
                         onOfferSpares = onOfferSpares?.let { offer -> { offer(offerCards(spares, viewModel.prices.value)) } },
-                        thinCount = thinCount,
-                        onOpenSpreadThin = onOpenSpreadThin,
-                        unsorted = unsorted,
-                        onOpenUnsorted = { onCollectionClick(it) },
+                        attention = attention,
+                        onOpenAttention = onOpenUpkeep,
                         onImport = { viewModel.resetImport(); showImport = true },
                         onOpenScan = onOpenScan,
                         allCards = allCards,
@@ -507,6 +508,7 @@ fun CollectionsScreen(
                         cardFilter = cardFilter,
                         onCardFilterChange = { cardFilter = it },
                         filterOpen = filterOpen,
+                        onCloseFilter = { filterOpen = false },
                         filtering = filtering,
                         chips = filterChips(
                             cardFilter, advFilter, { id -> collections.firstOrNull { it.id == id }?.name }, { money.formatLocal(it) },
@@ -574,7 +576,9 @@ fun CollectionsScreen(
                         onSearchEverywhere = { onFind(query) }
                     )
                     // Where the cards are kept (StorageTab.kt).
-                    CollectionTab.STORAGE -> StorageTab(
+                    CollectionTab.STORAGE -> Column(Modifier.fillMaxSize()) {
+                        if (attention != null) NeedsAttentionChip(attention, onOpenUpkeep, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+                        StorageTab(
                         collections = collections,
                         decks = decks,
                         query = query,
@@ -607,8 +611,10 @@ fun CollectionsScreen(
                         onOpenPlaceAt = onOpenPlaceAt,
                         onWalk = onWalk,
                         saved = savedFilters,
-                        savedFilters = viewModel.savedFilterStore
+                        savedFilters = viewModel.savedFilterStore,
+                        spreadThin = thinCount
                     )
+                    }
                     CollectionTab.WISHLIST -> if (wishlistPage != null) wishlistPage(query) else EmptyPrompt(Icons.Filled.Star, "Your wishlist is loading…", art = EmptyArt.hourglass)
                 }
             }
@@ -821,6 +827,67 @@ private fun NeedsAttentionChip(label: String, onClick: () -> Unit, modifier: Mod
     }
 }
 
+/**
+ * The one line over the Cards list: [label], and "Needs attention · 3" beside it. [open]: whether the
+ * totals under it are showing — null when they aren't offered (a search or filter is on).
+ */
+@Composable
+private fun CardsSummaryRow(label: String, open: Boolean?, onToggle: () -> Unit, attention: String?, onAttention: () -> Unit) {
+    val colors = LocalAppColors.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(8.dp))
+                .then(
+                    if (open != null) Modifier.clickable(role = Role.Button, onClickLabel = if (open) "Hide totals" else "Show totals", onClick = onToggle)
+                    else Modifier
+                )
+                .heightIn(min = 48.dp)
+        ) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.textMuted, modifier = Modifier.weight(1f, fill = false))
+            if (open != null) Icon(
+                if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = if (open) "Totals shown" else "Totals hidden",
+                tint = colors.textMuted
+            )
+        }
+        if (attention != null) NeedsAttentionChip(attention, onAttention)
+    }
+}
+
+/** The top of the Cards tab's Filters: Group by, and Show only (one quick filter at a time, or the spares). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun CardListOptions(
+    groupBy: CardGroupBy,
+    onGroupBy: (CardGroupBy) -> Unit,
+    quick: QuickFilter?,
+    onQuick: (QuickFilter?) -> Unit,
+    countOf: (QuickFilter) -> Int,
+    spares: Int,
+    sparesOnly: Boolean,
+    onSparesOnly: (Boolean) -> Unit
+) {
+    val colors = LocalAppColors.current
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(colors.surface).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text("Group by", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            CardGroupBy.entries.forEach { g -> PillChip(g.label, g == groupBy, { onGroupBy(g) }) }
+        }
+        Text("Show only", style = MaterialTheme.typography.labelMedium, color = colors.textMuted, modifier = Modifier.padding(top = 4.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            QuickFilter.entries.forEach { q -> PillChip(q.label, q == quick, { onQuick(q) }, count = countOf(q)) }
+            // Binder cards no deck of yours plays.
+            if (spares > 0 || sparesOnly) PillChip("Spares", sparesOnly, { onSparesOnly(!sparesOnly) }, count = spares)
+        }
+    }
+}
+
 /** "Search everywhere for "ram"": Find anything — your cards, places and decks at once. */
 @Composable
 internal fun SearchEverywhereRow(query: String, onClick: () -> Unit) {
@@ -870,11 +937,9 @@ private fun CardsTab(
     onSparesOnly: (Boolean) -> Unit,
     /** Offers the spares in a trade (see offerCards); null when there's no account to trade from. */
     onOfferSpares: (() -> Unit)?,
-    /** How many cards are spread thin (null with no decks), and opening their page. */
-    thinCount: Int?,
-    onOpenSpreadThin: () -> Unit,
-    unsorted: Collection?,
-    onOpenUnsorted: (String) -> Unit,
+    /** "Needs attention · 3" (null: nothing to say), and opening its list. */
+    attention: String?,
+    onOpenAttention: () -> Unit,
     onImport: () -> Unit,
     onOpenScan: () -> Unit = {},
     allCards: List<AllCardEntry>,
@@ -883,6 +948,7 @@ private fun CardsTab(
     cardFilter: CollectionFilter,
     onCardFilterChange: (CollectionFilter) -> Unit,
     filterOpen: Boolean,
+    onCloseFilter: () -> Unit,
     filtering: Boolean,
     chips: List<ActiveChip>,
     onRemoveChip: (String) -> Unit,
@@ -919,6 +985,8 @@ private fun CardsTab(
     var zoomId by remember { mutableStateOf<String?>(null) }
     // Name of the card whose "find similar" overlay is open, if any.
     var similarSearchFor by remember { mutableStateOf<String?>(null) }
+    // The totals, folded into the line over the cards.
+    var totalsOpen by rememberSaveable { mutableStateOf(false) }
     val money = rememberMoney()
     val gridCols = adaptiveGridColumns(gridColumns)
     val listCols = adaptiveListColumns()
@@ -953,88 +1021,93 @@ private fun CardsTab(
             art = EmptyArt.binder
         )
     } else {
+        // The panel and the chips come in above the cards: a keyed list would hold its place and leave
+        // them out of sight, so it goes to the top when one of them changes (not when the tab opens).
+        val listState = rememberLazyListState()
+        val narrowing = listOf(filterOpen, groupBy, quick, sparesOnly, filtering)
+        var shownFor by rememberSaveable { mutableStateOf(narrowing.toString()) }
+        LaunchedEffect(narrowing) {
+            if (shownFor != narrowing.toString()) {
+                shownFor = narrowing.toString()
+                listState.scrollToItem(0)
+            }
+        }
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // Grouping and "Show only" live in the Filters panel, so the cards start right under the tabs;
+            // with it closed, whatever is on shows as chips to take off.
             if (filterOpen) {
-                item { CollectionFilterPanel(cardFilter, onCardFilterChange, onAdvanced = onOpenAdvanced, onClear = onClearFilters, anyOn = filtering, userTagOptions = userTagOptions) }
-            } else if (filtering) {
-                item { ActiveFilterChips(chips, onRemoveChip, onClearFilters) }
-            }
-            // Quick filters: one at a time; each has its full screen behind "Manage…".
-            item(key = "quick") {
-                val ids = remember(unquick) { unquick.map { it.scryfallId to it.name } }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                    QuickFilter.entries.forEach { q ->
-                        PillChip(q.label, q == quick, { onQuick(q) }, count = quickCount(q, ids, quickSets))
+                item(key = "options") {
+                    val ids = remember(unquick) { unquick.map { it.scryfallId to it.name } }
+                    CardListOptions(
+                        groupBy, onGroupBy, quick, onQuick, { q -> quickCount(q, ids, quickSets) },
+                        spares, sparesOnly, onSparesOnly
+                    )
+                }
+                item(key = "filters") { CollectionFilterPanel(cardFilter, onCardFilterChange, onAdvanced = onOpenAdvanced, onClear = onClearFilters, anyOn = filtering, userTagOptions = userTagOptions) }
+                item(key = "show") {
+                    Button(
+                        onClick = onCloseFilter,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = LocalAppColors.current.onAccent),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) { Text(showCardsLabel(filtered.size), fontWeight = FontWeight.Bold, color = LocalAppColors.current.onAccent) }
+                }
+            } else if (filtering || quick != null || sparesOnly || groupBy != CardGroupBy.NONE) {
+                item(key = "chips") {
+                    val own = listOfNotNull(
+                        if (groupBy != CardGroupBy.NONE) ActiveChip("list:group", "By ${groupBy.label.lowercase()}") else null,
+                        quick?.let { ActiveChip("list:quick", it.label) },
+                        if (sparesOnly) ActiveChip("list:spares", "Spares") else null
+                    )
+                    val off: (String) -> Unit = { key ->
+                        when (key) {
+                            "list:group" -> onGroupBy(CardGroupBy.NONE)
+                            "list:quick" -> onQuick(null)
+                            "list:spares" -> onSparesOnly(false)
+                            else -> onRemoveChip(key)
+                        }
                     }
+                    ActiveFilterChips(own + chips, off, { onClearFilters(); onQuick(null); onSparesOnly(false); onGroupBy(CardGroupBy.NONE) })
                 }
             }
+            // A quick filter's full screen: the loans, what's for sale…
             if (quick != null) item(key = "manage") {
                 TextButton(onClick = { onManageQuick(quick) }) { Text("Manage… · ${quick.manage}", color = Gold) }
             }
-            item(key = "group") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                    Text("Group by", style = MaterialTheme.typography.labelLarge, color = TextMuted, modifier = Modifier.padding(end = 2.dp))
-                    CardGroupBy.entries.forEach { g -> PillChip(g.label, g == groupBy, { onGroupBy(g) }) }
-                }
-            }
-            // No binder: the pile's own cards and the deck copies in no binder (BinderViews.kt).
-            val noBinder = unsortedView(collections, decks)
-            if (query.isBlank() && quick == null && unsorted != null && noBinder.total > 0) {
-                item { UnsortedRow(noBinder) { onOpenUnsorted(unsorted.id) } }
-            }
-            if (query.isBlank() && quick == null && groupBy == CardGroupBy.NONE) {
-                item { DashboardPanel(dashboard) }
-                // Where the value sits — by set, colour, rarity, type — and the dearest cards.
-                item { BreakdownPanel(breakdown, onViewDetails) }
-            }
-            if (spares > 0 && quick == null) {
-                item {
-                    Text(
-                        if (sparesOnly) "Showing $spares spare ${if (spares == 1) "card" else "cards"} · tap to show everything"
-                        else "Spares · $spares in your binders, in none of your decks",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Gold,
-                        modifier = Modifier.clickable { onSparesOnly(!sparesOnly) }.padding(vertical = 4.dp)
-                    )
-                }
-                // Spares are what a trade is usually made of: offer them to a friend in one go.
-                if (sparesOnly && onOfferSpares != null) {
-                    item {
-                        OutlinedButton(onClick = onOfferSpares, shape = RoundedCornerShape(8.dp)) {
-                            Icon(Icons.Filled.Handshake, contentDescription = null, tint = Gold, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Offer in a trade", color = Gold)
-                        }
+            // Spares are what a trade is usually made of: offer them to a friend in one go.
+            if (sparesOnly && spares > 0 && quick == null && onOfferSpares != null) {
+                item(key = "offer") {
+                    OutlinedButton(onClick = onOfferSpares, shape = RoundedCornerShape(8.dp)) {
+                        Icon(Icons.Filled.Handshake, contentDescription = null, tint = Gold, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Offer in a trade", color = Gold)
                     }
                 }
             }
-            // Spread thin: cards the decks use more copies of than the user owns — a page of its own.
-            if (thinCount != null && quick == null) {
-                item {
-                    Text(
-                        if (thinCount > 0) "Spread thin · $thinCount ${if (thinCount == 1) "card" else "cards"} your decks use more copies of than you own"
-                        else "Spread thin · every deck has its own copies",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Gold,
-                        modifier = Modifier.clickable { onOpenSpreadThin() }.padding(vertical = 4.dp)
-                    )
-                }
-            }
-            item {
-                val label = if (filtering || quick != null) {
+            // One line over the cards: how many, and what needs doing. With nothing narrowed down, tapping
+            // it opens the totals: colours, types and where the value sits.
+            val plain = query.isBlank() && !filtering && quick == null && !sparesOnly
+            item(key = "summary") {
+                val label = if (filtering || quick != null || sparesOnly) {
                     // The cards shown and what they're worth (proxies are worth nothing).
                     val value = filtered.sumOf { (prices[it.scryfallId] ?: 0.0) * (it.total - it.proxies) }
                     "${filtered.size} ${if (filtered.size == 1) "card" else "cards"}" + if (prices.isNotEmpty()) " · ${money.format(value)}" else ""
                 } else if (query.isBlank()) {
-                    "${allCards.sumOf { it.total }} cards · ${allCards.size} unique (across all binders & decks)"
+                    cardsSummary(allCards.sumOf { it.total }, allCards.size)
                 } else {
                     "${filtered.size} of ${allCards.size} unique match"
                 }
-                Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp))
+                CardsSummaryRow(label, if (plain) totalsOpen else null, { totalsOpen = !totalsOpen }, attention, onOpenAttention)
+            }
+            if (plain && totalsOpen) {
+                item(key = "totals") { DashboardPanel(dashboard) }
+                // Where the value sits — by set, colour, rarity, type — and the dearest cards.
+                item(key = "breakdown") { BreakdownPanel(breakdown, onViewDetails) }
             }
             if (filtered.isEmpty()) {
                 item {
