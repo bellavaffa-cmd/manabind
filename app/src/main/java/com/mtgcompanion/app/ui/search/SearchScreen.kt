@@ -1,5 +1,7 @@
 package com.mtgcompanion.app.ui.search
 
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import android.widget.Toast
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
@@ -83,7 +85,6 @@ import com.mtgcompanion.app.ui.common.ManaSymbol
 import com.mtgcompanion.app.ui.theme.Bg
 import com.mtgcompanion.app.ui.theme.BorderColor
 import com.mtgcompanion.app.ui.theme.Gold
-import com.mtgcompanion.app.ui.theme.GoldDim
 import com.mtgcompanion.app.ui.theme.GoldLight
 import com.mtgcompanion.app.ui.theme.Surface
 import com.mtgcompanion.app.ui.theme.TextDim
@@ -199,6 +200,8 @@ fun SearchScreen(
                             label = { Text("Search cards", color = TextMuted) },
                             placeholder = { Text("Try \"is:commander c:g\"", color = TextDim) },
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { viewModel.search(); onOpenResults() }),
                             shape = RoundedCornerShape(8.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = Gold,
@@ -596,7 +599,7 @@ private fun <T> Set<T>.toggle(item: T): Set<T> = if (item in this) this - item e
 
 @Composable
 private fun FilterLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.labelMedium, color = GoldDim)
+    Text(text, style = MaterialTheme.typography.labelMedium, color = TextMuted)
 }
 
 @Composable

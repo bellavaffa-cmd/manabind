@@ -13,7 +13,7 @@ import java.util.Locale
  *    import") → Put away;
  *  - places with something worth having in them not checked in 90 days → Check;
  *  - loans overdue → Remind;
- *  - boxes 90% full or more → Split;
+ *  - boxes 90% full or more → Change size;
  *  - deck pull lists started and not finished → Carry on.
  * The phone can say the count once a week, in a notification (UpkeepReminder.kt).
  *
@@ -217,7 +217,7 @@ fun upkeep(
         if (p.placeKind == PlaceKind.BINDER) continue
         val space = spaceOf(p, collections, byPlace[p.id].orEmpty()) ?: continue
         if (!space.nearlyFull) continue
-        items += UpkeepItem(UpkeepKind.SPLIT, "${p.name} is ${space.percent}% full", roomLine(space).removeSuffix("."), "Split", placeId = p.id)
+        items += UpkeepItem(UpkeepKind.SPLIT, "${p.name} is ${space.percent}% full", roomLine(space).removeSuffix("."), "Change size", placeId = p.id)
     }
 
     for (u in pulls.sortedBy { it.startedAt ?: Long.MAX_VALUE }) {

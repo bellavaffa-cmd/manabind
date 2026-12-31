@@ -1,5 +1,6 @@
 package com.mtgcompanion.app.ui.collection
 
+import androidx.compose.material.icons.filled.Straighten
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -30,7 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import com.mtgcompanion.app.ui.common.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -84,7 +85,7 @@ private fun upkeepIcon(kind: UpkeepKind): ImageVector = when (kind) {
     UpkeepKind.PUT_AWAY -> Icons.Filled.Inventory2
     UpkeepKind.CHECK -> Icons.Filled.QrCodeScanner
     UpkeepKind.REMIND -> Icons.Filled.Handshake
-    UpkeepKind.SPLIT -> Icons.AutoMirrored.Filled.CallSplit
+    UpkeepKind.SPLIT -> Icons.Filled.Straighten
     UpkeepKind.CARRY_ON -> Icons.Filled.Checklist
 }
 

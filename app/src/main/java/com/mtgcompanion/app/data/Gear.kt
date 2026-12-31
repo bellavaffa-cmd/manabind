@@ -80,9 +80,9 @@ fun usedByName(id: String, decks: List<Deck>, collections: List<Collection>): St
 
 // ---- Sleeves ----
 
-/** How many sleeves [deck] takes: its commanders, its cards and its sideboard. */
+/** How many sleeves [deck] takes: its cards and its sideboard, and its commanders when the card list leaves them out. */
 fun sleevesFor(deck: Deck): Int =
-    (if (deck.commander != null) 1 else 0) + (if (deck.partnerCommander != null) 1 else 0) +
+    listOfNotNull(deck.commander, deck.partnerCommander).count { c -> deck.cards.none { it.name == c.name } } +
         deck.cards.sumOf { maxOf(0, it.quantity) } + deck.sideboard.sumOf { maxOf(0, it.quantity) }
 
 /** The most sleeves one of the decks using [item] takes — 0 when no deck uses them. */
@@ -212,7 +212,7 @@ fun tokenNames(names: List<String>): String =
 
 /**
  * "Krenko goblins: 100 sleeves, a deck box and Goblin tokens. You have them all." — or what's missing:
- * "… Missing: 100 sleeves and Goblin tokens. Blue is an empty deck box."
+ * "… Missing: 100 sleeves and Goblin tokens. Blue is an empty deck box." — "You have none of them yet." when it's all of it.
  */
 fun deckNeedsLine(deck: Deck, needs: DeckNeeds): String {
     val all = listOf("${needs.sleeves} sleeves", "a deck box") + (if (needs.tokens.isNotEmpty()) listOf(tokenNames(needs.tokens)) else emptyList())
@@ -221,7 +221,7 @@ fun deckNeedsLine(deck: Deck, needs: DeckNeeds): String {
         (if (needs.missingTokens.isNotEmpty()) listOf(tokenNames(needs.missingTokens)) else emptyList())
     val head = "${deck.name}: ${namesAnd(all)}."
     if (missing.isEmpty()) return "$head You have them all."
-    return "$head Missing: ${namesAnd(missing)}." + (needs.emptyBox?.let { " $it is an empty deck box." } ?: "")
+    return head + (if (missing == all) " You have none of them yet." else " Missing: ${namesAnd(missing)}.") + (needs.emptyBox?.let { " $it is an empty deck box." } ?: "")
 }
 
 // ---- Two devices ----

@@ -440,7 +440,7 @@ internal fun ZoomOverlay(host: CardZoomHostState, entry: ZoomEntry, onTop: Boole
                     }
                     // Previewing an alternate printing doesn't change tags — same card, different art.
                     if (card.tags.isNotEmpty()) {
-                        CardTagsRow(card.tags, modifier = Modifier.background(Surface).padding(horizontal = 24.dp, vertical = 8.dp), onClick = card.onTagClick)
+                        CardTagsRow(card.tags, modifier = Modifier.fillMaxWidth().background(Surface).padding(horizontal = 24.dp, vertical = 8.dp), onClick = card.onTagClick)
                     }
                     card.onUserTags?.let { save ->
                         UserTagsButton(card.userTags, card.knownUserTags, save, Modifier.background(Surface))

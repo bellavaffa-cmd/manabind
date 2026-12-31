@@ -128,7 +128,6 @@ import com.mtgcompanion.app.ui.common.pressScale
 import com.mtgcompanion.app.ui.theme.Bg
 import com.mtgcompanion.app.ui.theme.BorderColor
 import com.mtgcompanion.app.ui.theme.Gold
-import com.mtgcompanion.app.ui.theme.GoldDim
 import com.mtgcompanion.app.ui.theme.GoldLight
 import com.mtgcompanion.app.ui.theme.Surface
 import com.mtgcompanion.app.ui.theme.TextDim
@@ -825,11 +824,11 @@ private fun CollectionCardRow(
                 }
                 if (!selecting) LocationChips(chips, chipActions)
                 considering?.let {
-                    Text("Considering in $it", style = MaterialTheme.typography.labelMedium, color = GoldDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Considering in $it", style = MaterialTheme.typography.labelMedium, color = TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 // Wanted from a set's spoilers: "Releases in 5 days", and no price until then (Spoilers.kt).
                 preReleaseLabel(entry, java.time.LocalDate.now().toString())?.let {
-                    Text("$it · no price yet", style = MaterialTheme.typography.labelMedium, color = GoldDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("$it · no price yet", style = MaterialTheme.typography.labelMedium, color = TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 // Wishlists: the target and how far off it is ("Target $15 · $3.40 to go"), and the
                 // price now; a tap opens the target sheet.

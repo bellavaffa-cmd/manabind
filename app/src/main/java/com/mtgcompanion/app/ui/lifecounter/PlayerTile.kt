@@ -16,6 +16,7 @@ import com.mtgcompanion.app.ui.common.SeatDamage
 import com.mtgcompanion.app.ui.common.seatDescription
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
+import androidx.compose.foundation.layout.widthIn
 import com.mtgcompanion.app.data.social.Giphy
 import com.mtgcompanion.app.data.mulliganText
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -480,7 +481,7 @@ fun PlayerTile(
                 visible = reminders.isNotEmpty() && reveal == Reveal.NONE && alive,
                 enter = fadeIn(tween(TableMotion.FAST)),
                 exit = fadeOut(tween(150)),
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 52.dp, start = 16.dp, end = 16.dp)
+                modifier = Modifier.fillMaxSize()
             ) {
                 ReminderChip(reminders, onDismiss = onDismissReminders)
             }
@@ -592,13 +593,49 @@ private fun TurnTimerLabel(timer: TileTurnTimer, ink: Color) {
     )
 }
 
-/** What the player's deck asks them to remember now their turn has started. Tap to put it away. */
+/**
+ * What the player's deck asks them to remember now their turn has started: one line in the tile's top
+ * corner, clear of the life total. Tap it to read all of it, and again to put it away; ✕ does so at once.
+ */
 @Composable
 private fun ReminderChip(lines: List<String>, onDismiss: () -> Unit) {
-    Row(
+    var open by remember(lines) { mutableStateOf(false) }
+    if (!open) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    // Short of the badges in the middle, and of the menu button at the table's centre.
+                    .padding(top = 12.dp, end = 36.dp)
+                    .widthIn(max = maxWidth * 0.36f)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black.copy(alpha = 0.78f))
+                    .border(BorderStroke(1.dp, TableColors.Gold), RoundedCornerShape(50))
+            ) {
+                TableLabel(
+                    lines.joinToString(" · "), 16.sp, color = Color.White, maxLines = 1,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clickable { open = true }
+                        .semantics { contentDescription = "Trigger reminder: " + lines.joinToString(". ") + ". Tap to read it." }
+                        .padding(start = 12.dp, top = 5.dp, bottom = 5.dp)
+                )
+                TableLabel(
+                    "✕", 16.sp, color = TableColors.TextMuted,
+                    modifier = Modifier.clickable(onClick = onDismiss).semantics { contentDescription = "Dismiss reminder" }
+                        .padding(start = 10.dp, end = 12.dp, top = 5.dp, bottom = 5.dp)
+                )
+            }
+        }
+        return
+    }
+    Box(Modifier.fillMaxSize()) { Row(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
+            .align(Alignment.TopCenter)
+            .padding(top = 14.dp, start = 16.dp, end = 16.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(Color.Black.copy(alpha = 0.78f))
             .border(BorderStroke(1.dp, TableColors.Gold), RoundedCornerShape(14.dp))
@@ -610,7 +647,7 @@ private fun ReminderChip(lines: List<String>, onDismiss: () -> Unit) {
             lines.take(4).forEach { TableLabel(it, 16.sp, color = Color.White, maxLines = 2) }
         }
         TableLabel("✕", 16.sp, color = TableColors.TextMuted)
-    }
+    } }
 }
 
 /**

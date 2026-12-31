@@ -123,11 +123,10 @@ fun targetLine(target: Double?, price: Double?, dropped: Int?, money: (Double, B
     return "$t · ${shortPrice(((price - target) * 100).roundToLong() / 100.0, money)} to go"
 }
 
-/** "8 CARDS · 3 WITH A TARGET" over the Wishlist's rows (shown upper-case). */
+/** "8 CARDS · 3 WITH A TARGET" over the Wishlist's rows (shown upper-case); copies, as its totals count them: "12 CARDS · 8 UNIQUE · …". */
 fun targetCount(entries: List<CollectionEntry>): String {
-    val cards = entries.size
     val set = entries.count { (it.priceAlert ?: 0.0) > 0 }
-    return "$cards ${if (cards == 1) "card" else "cards"} · $set with a target"
+    return cardsSummary(entries.sumOf { it.quantity + it.foilQuantity }, entries.size) + " · $set with a target"
 }
 
 /** What the Wishlist costs: each card's price × the copies wanted (at least one); null before any price is known. */

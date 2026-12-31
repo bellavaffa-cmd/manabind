@@ -51,6 +51,9 @@ class GearTest {
     fun `a deck takes a sleeve for each card, its commander and its sideboard`() {
         assertEquals(100, sleevesFor(krenko))
         assertEquals(55, sleevesFor(limited.copy(sideboard = listOf(card("Island", 15)))))
+        // A deck whose card list has its commander in it (as most do) counts it once.
+        val listed = krenko.copy(cards = krenko.cards + card(krenko.commander!!.name, 1))
+        assertEquals(100, sleevesFor(listed))
         assertEquals("Krenko", shortDeckName(krenko))
         assertEquals("Limited pool", shortDeckName(limited))
     }
@@ -95,6 +98,8 @@ class GearTest {
             "Elves: 100 sleeves, a deck box and Elf Warrior and Goblin tokens. Missing: 100 sleeves, a deck box and Elf Warrior tokens. Blue is an empty deck box.",
             deckNeedsLine(fresh, deckNeeds(fresh, gear, listOf("Elf Warrior", "Goblin"), decks + fresh, cols))
         )
+        val bare = deckNeedsLine(fresh, deckNeeds(fresh, emptyList(), listOf("Goblin"), listOf(fresh), listOf(pile())))
+        assertEquals("Elves: 100 sleeves, a deck box and Goblin tokens. You have none of them yet.", bare)
         assertTrue(deckNeeds(fresh, gear + g("g20", GearKind.SLEEVES, "Green", 120), emptyList(), decks + fresh, cols).hasSleeves)
     }
 

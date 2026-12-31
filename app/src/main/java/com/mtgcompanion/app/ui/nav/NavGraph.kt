@@ -1,5 +1,8 @@
 package com.mtgcompanion.app.ui.nav
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.platform.LocalDensity
+import com.mtgcompanion.app.data.plainNotes
 import com.mtgcompanion.app.data.usage.Usage
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
@@ -2466,7 +2469,7 @@ private fun UpdateDialog(
                 if (info.notes.isNotBlank()) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        info.notes.trim().take(300),
+                        plainNotes(info.notes).take(300),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextDim,
                         maxLines = 8,
@@ -2648,15 +2651,17 @@ private fun RowScope.BarItem(icon: ImageVector, label: String, selected: Boolean
             if (badge > 0) NavBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = 9.dp, y = (-5).dp))
         }
         Spacer(Modifier.height(4.dp))
-        // Seven slots share the bar: the label keeps to one line, a little smaller, and ellipsizes if it must.
+        // Seven slots share the bar: the label keeps to one line, a little smaller. "Collection" is wider than
+        // its slot, so it's centred over the edges, into the room its short neighbours leave; a large font
+        // stops growing where the labels would touch.
+        val labelSize = with(LocalDensity.current) { minOf(10.5.sp.toDp(), 11.5.dp).toSp() }
         Text(
             label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, letterSpacing = 0.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = labelSize, letterSpacing = 0.sp),
             color = labelColor,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 1.dp)
+            modifier = Modifier.wrapContentWidth(Alignment.CenterHorizontally, unbounded = true)
         )
     }
 }

@@ -43,7 +43,6 @@ import com.mtgcompanion.app.ui.theme.BorderColor
 import com.mtgcompanion.app.ui.theme.TextDim
 import com.mtgcompanion.app.ui.theme.TextPrimary
 import com.mtgcompanion.app.ui.theme.Gold
-import com.mtgcompanion.app.ui.theme.GoldDim
 import com.mtgcompanion.app.ui.theme.OnGold
 import com.mtgcompanion.app.ui.theme.Surface
 import com.mtgcompanion.app.ui.theme.TextMuted
@@ -158,7 +157,7 @@ fun CollectionFilterPanel(
         // Named as in Search.
         FilterText("Type", filter.type, "e.g. legendary creature") { onChange(filter.copy(type = it)) }
         FilterText("Text", filter.text, "e.g. draw a card") { onChange(filter.copy(text = it)) }
-        Text("Colors (at least)", style = MaterialTheme.typography.labelMedium, color = GoldDim)
+        Text("Colors (at least)", style = MaterialTheme.typography.labelMedium, color = TextMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             "WUBRG".forEach { color ->
                 val isSelected = color in filter.colors
@@ -177,10 +176,10 @@ fun CollectionFilterPanel(
                 }
             }
         }
-        Text("Rarity", style = MaterialTheme.typography.labelMedium, color = GoldDim)
+        Text("Rarity", style = MaterialTheme.typography.labelMedium, color = TextMuted)
         FilterChips(COLLECTION_FILTER_RARITIES, filter.rarities) { onChange(filter.copy(rarities = filter.rarities.toggle(it))) }
         // Untagged: what the tag pass found no role for. Then the user's own tags, most used first.
-        Text("Tags", style = MaterialTheme.typography.labelMedium, color = GoldDim)
+        Text("Tags", style = MaterialTheme.typography.labelMedium, color = TextMuted)
         FilterChips(listOf(UNTAGGED) + userTagOptions, (if (filter.untagged) setOf(UNTAGGED) else emptySet()) + filter.userTags) { option ->
             onChange(if (option == UNTAGGED) filter.copy(untagged = !filter.untagged) else filter.copy(userTags = filter.userTags.toggle(option)))
         }

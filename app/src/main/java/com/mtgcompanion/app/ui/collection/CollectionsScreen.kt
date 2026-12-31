@@ -1,5 +1,6 @@
 package com.mtgcompanion.app.ui.collection
 
+import com.mtgcompanion.app.data.shownCopies
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -1055,7 +1056,7 @@ private fun CardsTab(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = LocalAppColors.current.onAccent),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    ) { Text(showCardsLabel(filtered.size), fontWeight = FontWeight.Bold, color = LocalAppColors.current.onAccent) }
+                    ) { Text(showCardsLabel(filtered.sumOf { shownCopies(quick, it.scryfallId, it.total, quickSets) }, filtered.size), fontWeight = FontWeight.Bold, color = LocalAppColors.current.onAccent) }
                 }
             } else if (filtering || quick != null || sparesOnly || groupBy != CardGroupBy.NONE) {
                 item(key = "chips") {
@@ -1095,8 +1096,9 @@ private fun CardsTab(
             item(key = "summary") {
                 val label = if (filtering || quick != null || sparesOnly) {
                     // The cards shown and what they're worth (proxies are worth nothing).
-                    val value = filtered.sumOf { (prices[it.scryfallId] ?: 0.0) * (it.total - it.proxies) }
-                    "${filtered.size} ${if (filtered.size == 1) "card" else "cards"}" + if (prices.isNotEmpty()) " · ${money.format(value)}" else ""
+                    val copies = filtered.sumOf { shownCopies(quick, it.scryfallId, it.total, quickSets) }
+                    val value = filtered.sumOf { (prices[it.scryfallId] ?: 0.0) * minOf(shownCopies(quick, it.scryfallId, it.total, quickSets), it.total - it.proxies) }
+                    cardsSummary(copies, filtered.size) + if (prices.isNotEmpty()) " · ${money.format(value)}" else ""
                 } else if (query.isBlank()) {
                     cardsSummary(allCards.sumOf { it.total }, allCards.size)
                 } else {

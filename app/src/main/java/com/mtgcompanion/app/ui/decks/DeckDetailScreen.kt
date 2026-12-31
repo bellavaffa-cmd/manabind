@@ -162,7 +162,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import com.mtgcompanion.app.ui.common.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.ScrollableTabRow
@@ -497,6 +497,7 @@ fun DeckDetailScreen(
                 selected = pagerState.currentPage.coerceAtMost(tabs.size - 1),
                 onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
                 counts = mapOf(tabs.indexOf("Considering") to currentDeck.considering.size),
+                tabPadding = 10.dp,
                 modifier = Modifier.padding(horizontal = if (layout.isWide) layout.pagePadding - 4.dp else 16.dp, vertical = 8.dp)
             )
 

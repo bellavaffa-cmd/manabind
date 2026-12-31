@@ -108,6 +108,7 @@ class WishlistTargetsTest {
         assertEquals("\$15", shortPrice(15.0, usd))
         assertEquals("\$14.72", shortPrice(14.72, usd))
         assertEquals("2 cards · 1 with a target", targetCount(listOf(entry("a", target = 1.0), entry("b"))))
+        assertEquals("4 cards · 2 unique · 0 with a target", targetCount(listOf(entry("a").copy(quantity = 3), entry("b"))))
         assertEquals(20.0, wishlistTotal(listOf(entry("a", quantity = 2), entry("b")), mapOf("a" to 10.0, "b" to null))!!, 0.0)
         assertNull(wishlistTotal(listOf(entry("b")), emptyMap()))
     }

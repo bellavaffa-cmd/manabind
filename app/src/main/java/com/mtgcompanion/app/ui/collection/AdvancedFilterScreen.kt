@@ -86,7 +86,6 @@ import com.mtgcompanion.app.ui.common.rememberMoney
 import com.mtgcompanion.app.ui.theme.Bg
 import com.mtgcompanion.app.ui.theme.BorderColor
 import com.mtgcompanion.app.ui.theme.Gold
-import com.mtgcompanion.app.ui.theme.GoldDim
 import com.mtgcompanion.app.ui.theme.GoldLight
 import com.mtgcompanion.app.ui.theme.OnGold
 import com.mtgcompanion.app.ui.theme.Surface
@@ -438,7 +437,7 @@ private fun Section(title: String, badge: String? = null, content: @Composable (
 
 @Composable
 private fun Label(text: String) {
-    Text(text, style = MaterialTheme.typography.labelMedium, color = GoldDim)
+    Text(text, style = MaterialTheme.typography.labelMedium, color = TextMuted)
 }
 
 @Composable

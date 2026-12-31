@@ -283,7 +283,9 @@ data class QuickSets(
     val forSale: Set<String> = emptySet(),
     val noPlace: Set<String> = emptySet(),
     val graded: Set<String> = emptySet(),
-    val gradedNames: Set<String> = emptySet()
+    val gradedNames: Set<String> = emptySet(),
+    /** Copies with no location, by scryfallId — what Needs attention counts too. */
+    val noPlaceCopies: Map<String, Int> = emptyMap()
 )
 
 /** What each quick filter keeps, from the library and its chips ([locationIndex]). */
@@ -299,7 +301,8 @@ fun quickSets(collections: List<Collection>, chips: Map<String, List<LocationChi
         forSale = forSale,
         noPlace = chips.filterValues { list -> list.any { it.kind == LocationKind.NONE } }.keys,
         graded = graded.map { it.scryfallId }.toSet(),
-        gradedNames = graded.map { nameKey(it.name) }.toSet()
+        gradedNames = graded.map { nameKey(it.name) }.toSet(),
+        noPlaceCopies = chips.mapValues { (_, list) -> list.filter { it.kind == LocationKind.NONE }.sumOf { it.qty } }.filterValues { it > 0 }
     )
 }
 
@@ -313,8 +316,14 @@ fun passesQuick(quick: QuickFilter?, scryfallId: String, name: String, sets: Qui
     QuickFilter.GRADED -> scryfallId in sets.graded || nameKey(name) in sets.gradedNames || nameKey(name).split(" // ")[0] in sets.gradedNames
 }
 
-/** How many cards each quick filter would keep, for its chip. */
-fun quickCount(quick: QuickFilter, ids: List<Pair<String, String>>, sets: QuickSets): Int = ids.count { passesQuick(quick, it.first, it.second, sets) }
+/** How many cards each quick filter would keep, for its chip: copies for No location yet, as Needs attention counts them. */
+fun quickCount(quick: QuickFilter, ids: List<Pair<String, String>>, sets: QuickSets): Int =
+    if (quick == QuickFilter.NO_PLACE) ids.sumOf { sets.noPlaceCopies[it.first] ?: 0 }
+    else ids.count { passesQuick(quick, it.first, it.second, sets) }
+
+/** The copies of a card ([total] owned) that a filtered list is about: with No location yet on, only those with none. */
+fun shownCopies(quick: QuickFilter?, scryfallId: String, total: Int, sets: QuickSets): Int =
+    if (quick == QuickFilter.NO_PLACE) sets.noPlaceCopies[scryfallId] ?: 0 else total
 
 // ---- Binders and Storage rows ----
 
@@ -359,5 +368,5 @@ fun attentionCount(upkeep: Int, thin: Int?): Int = upkeep + if ((thin ?: 0) > 0)
 fun cardsSummary(copies: Int, unique: Int): String =
     "${count(copies)} ${if (copies == 1) "card" else "cards"}" + if (copies == unique) "" else " · ${count(unique)} unique"
 
-/** The Filters panel's button: "Show 1,204 cards". */
-fun showCardsLabel(n: Int): String = "Show ${count(n)} ${if (n == 1) "card" else "cards"}"
+/** The Filters panel's button: "Show 1,204 cards · 800 unique". */
+fun showCardsLabel(copies: Int, unique: Int): String = "Show " + cardsSummary(copies, unique)

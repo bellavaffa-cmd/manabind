@@ -50,7 +50,7 @@ class UpkeepTest {
                 "PUT_AWAY|3 copies have no location|Most are in Unsorted|Put away",
                 "CHECK|Rares binder not checked in 120 days|$2,000 inside|Check",
                 "REMIND|Priya's loan is 3 days late|4 cards · $28|Remind",
-                "SPLIT|Red box is 96% full|Room for about 4 more|Split"
+                "SPLIT|Red box is 96% full|Room for about 4 more|Change size"
             ),
             report.items.map { "${it.kind}|${it.title}|${it.detail}|${it.action}" }
         )

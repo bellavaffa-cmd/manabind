@@ -167,7 +167,11 @@ class CollectionLayoutTest {
         // The slab is another printing of Sol Ring: the raw one shows.
         assertEquals(listOf("ring"), kept(QuickFilter.GRADED))
         assertEquals(cards.map { it.first }, kept(null))
-        assertEquals(2, quickCount(QuickFilter.NO_PLACE, cards, sets))
+        // Counted in copies, as Needs attention does.
+        val unplaced = index.values.flatten().filter { it.kind == LocationKind.NONE }.sumOf { it.qty }
+        assertEquals(unplaced, quickCount(QuickFilter.NO_PLACE, cards, sets))
+        assertEquals(unplaced, cards.sumOf { shownCopies(QuickFilter.NO_PLACE, it.first, 9, sets) })
+        assertEquals(9, shownCopies(null, "opt", 9, sets))
         assertEquals(QuickFilter.FOR_SALE, QuickFilter.fromKey("sale"))
         assertEquals(listOf("Lent out", "For sale", "No location yet", "Graded"), QuickFilter.entries.map { it.label })
     }
@@ -215,7 +219,7 @@ class CollectionLayoutTest {
         assertEquals("1 card", cardsSummary(1, 1))
         assertEquals("12 cards", cardsSummary(12, 12))
         assertEquals("1,204 cards · 800 unique", cardsSummary(1204, 800))
-        assertEquals("Show 1 card", showCardsLabel(1))
-        assertEquals("Show 1,204 cards", showCardsLabel(1204))
+        assertEquals("Show 1 card", showCardsLabel(1, 1))
+        assertEquals("Show 1,204 cards · 800 unique", showCardsLabel(1204, 800))
     }
 }

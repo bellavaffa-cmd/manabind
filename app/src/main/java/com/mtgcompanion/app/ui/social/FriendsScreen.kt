@@ -354,7 +354,7 @@ private fun PeopleTab(
                 val shares = overview.sharedWithMe.count { it.owner == f.userId }
                 PersonRow(
                     overview.person(f.userId),
-                    detail = context?.line ?: if (shares > 0) "Shares $shares with you" else overview.person(f.userId)?.handle,
+                    detail = context?.line ?: if (shares > 0) "Shares $shares with you" else null,
                     onClick = { onOpenFriend(f.userId) }
                 ) {
                     if (context == null) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = colors.textDim)

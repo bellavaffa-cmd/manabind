@@ -318,6 +318,8 @@ fun SegmentedTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     counts: Map<Int, Int> = emptyMap(),
+    /** Each side of a label; less where a row of long ones would run off a phone. */
+    tabPadding: Dp = 14.dp,
     /** Extra on one tab (the What's new tour marks a tab with it). */
     tabModifier: (Int) -> Modifier = { Modifier }
 ) {
@@ -329,11 +331,20 @@ fun SegmentedTabs(
     var tabHeight by remember { mutableStateOf(0) }
     val indX by animateDpAsState(with(density) { xs.getOrElse(selected) { 0f }.toDp() }, popSpring(), label = "tabX")
     val indW by animateDpAsState(with(density) { ws.getOrElse(selected) { 0f }.toDp() }, popSpring(), label = "tabW")
+    // The chosen tab is brought into view when the row is wider than the screen.
+    val scroll = rememberScrollState()
+    val tabX = xs.getOrElse(selected) { 0f }
+    val tabW = ws.getOrElse(selected) { 0f }
+    LaunchedEffect(selected, tabX, tabW, scroll.viewportSize, scroll.maxValue) {
+        if (tabW <= 0f || scroll.viewportSize <= 0 || scroll.maxValue == 0) return@LaunchedEffect
+        val end = (tabX + tabW + with(density) { 8.dp.toPx() } - scroll.viewportSize).toInt()
+        if (tabX < scroll.value) scroll.animateScrollTo(tabX.toInt()) else if (end > scroll.value) scroll.animateScrollTo(end)
+    }
     Box(
         modifier
             .clip(RoundedCornerShape(16.dp))
             .background(colors.surface)
-            .horizontalScroll(rememberScrollState())
+            .horizontalScroll(scroll)
             .padding(4.dp)
     ) {
         if (ws.getOrElse(selected) { 0f } > 0f) {
@@ -352,7 +363,7 @@ fun SegmentedTabs(
                         .onGloballyPositioned { xs[i] = it.positionInParentX(); ws[i] = it.size.width.toFloat(); tabHeight = maxOf(tabHeight, it.size.height) }
                         .clip(RoundedCornerShape(12.dp))
                         .selectable(selected = isSel, role = Role.Tab) { onSelect(i) }
-                        .padding(horizontal = 14.dp)
+                        .padding(horizontal = tabPadding)
                 ) {
                     Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp), color = if (isSel) colors.textPrimary else colors.textMuted, maxLines = 1)
                     counts[i]?.takeIf { it > 0 }?.let { n ->

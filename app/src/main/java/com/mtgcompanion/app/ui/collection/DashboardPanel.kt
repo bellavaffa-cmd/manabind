@@ -1,5 +1,7 @@
 package com.mtgcompanion.app.ui.collection
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -45,6 +47,7 @@ private val typeChartColors = mapOf(
 private fun typeColor(type: String): Color = typeChartColors[type] ?: Color(0xFF6B6473)
 
 /** Compact totals panel (value, mana colours, card-type pie) shared by the All Cards tab and each binder. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DashboardPanel(dashboard: CollectionDashboard?) {
     Column(
@@ -62,15 +65,16 @@ fun DashboardPanel(dashboard: CollectionDashboard?) {
         }
 
         // Total value + mana colours on one row.
-        Row(
+        // The colours go under the value when all six don't fit beside it.
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AnimatedUsdText(dashboard.totalUsd, style = MaterialTheme.typography.titleLarge, color = TextPrimary)
                 Text(
-                    "${dashboard.pricedCount} cards",
+                    if (dashboard.cards == 1) "1 card" else "${"%,d".format(dashboard.cards)} cards",
                     style = MaterialTheme.typography.labelMedium,
                     color = TextMuted,
                     modifier = Modifier.padding(bottom = 4.dp)

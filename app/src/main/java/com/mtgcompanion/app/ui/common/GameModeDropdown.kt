@@ -1,5 +1,6 @@
 package com.mtgcompanion.app.ui.common
 
+import com.mtgcompanion.app.ui.theme.TextMuted
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +31,6 @@ import com.mtgcompanion.app.data.GameMode
 import com.mtgcompanion.app.ui.theme.Bg
 import com.mtgcompanion.app.ui.theme.BorderColor
 import com.mtgcompanion.app.ui.theme.Gold
-import com.mtgcompanion.app.ui.theme.GoldDim
 import com.mtgcompanion.app.ui.theme.Surface
 import com.mtgcompanion.app.ui.theme.TextPrimary
 
@@ -43,7 +43,7 @@ fun GameModeDropdown(
 ) {
     var open by remember { mutableStateOf(false) }
     Column(modifier = modifier) {
-        Text("Game mode", color = GoldDim, style = MaterialTheme.typography.labelMedium)
+        Text("Game mode", color = TextMuted, style = MaterialTheme.typography.labelMedium)
         Box {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

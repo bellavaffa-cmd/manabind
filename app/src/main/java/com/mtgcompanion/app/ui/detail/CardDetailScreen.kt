@@ -133,7 +133,6 @@ import com.mtgcompanion.app.network.spellbook.Variant
 import com.mtgcompanion.app.ui.theme.Bg
 import com.mtgcompanion.app.ui.theme.BorderColor
 import com.mtgcompanion.app.ui.theme.Gold
-import com.mtgcompanion.app.ui.theme.GoldDim
 import com.mtgcompanion.app.ui.theme.GoldLight
 import com.mtgcompanion.app.ui.theme.Surface
 import com.mtgcompanion.app.ui.theme.TextDim
@@ -503,7 +502,7 @@ private fun EdhrecTile(view: EdhrecCardView, onClick: () -> Unit) {
         Text(
             if (pct != null) "$pct% of decks" else "${view.numDecks ?: 0} decks",
             style = MaterialTheme.typography.labelMedium,
-            color = GoldDim
+            color = TextMuted
         )
     }
 }
